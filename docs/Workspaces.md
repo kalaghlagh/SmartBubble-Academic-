@@ -26,8 +26,8 @@ Completion is the rounded percentage of editable leaf elements marked completed.
 
 | Ribbon | Available now | Deferred |
 | --- | --- | --- |
-| Home | Plain-text paste, clipboard, undo and redo, fonts, size, emphasis, baseline, color presets, alignment, paragraph styles, direction and search | Structured lists and advanced style management |
-| Insert | Symbol text | Images, tables, links, equations, breaks, headers, footers and numbering |
+| Home | Plain-text paste, clipboard, undo and redo, fonts, size, emphasis, baseline, color presets, alignment, paragraph styles, direction, bullets, numbering and search | Multilevel numbering and advanced style management |
+| Insert | Editable tables, pictures, captions, symbols, equations, links, footnotes, breaks and page settings | Physical page layout and automatic footnote placement |
 | Layout | Paper presets, orientation, margin presets, spacing and indentation | Page flow and print fidelity |
 | References | Manual bibliography section through the outline | Managed citations, cross-references and generated lists |
 | Review | Word count, find and replace within runs, selected-text suggestions | Spelling, revision tracking and independent scientific verification |
@@ -35,10 +35,22 @@ Completion is the rounded percentage of editable leaf elements marked completed.
 
 The white sheet is a continuous editing surface. Selection assistance sends the selected passage and academic context through the central manager. Inspect the proposed replacement, then reject or replace. Changes can be undone in the active editor. No autonomous task executor runs. Reformatting writes an independent draft associated with the original's hash. Hide Original for more space. The draft starts blank. OCR, automatic reconstruction and advanced template processing remain deferred.
 
+## Structured editing
+
+Place the caret in a paragraph. Choose Insert → Table, set dimensions and type in the cells. With the caret in a cell, use Table tools for row and column changes or table removal. Use Caption to label the table. Nested tables are unsupported. Insert a picture from a local file, select it and use Edit object to change width and caption. The height follows the original aspect ratio. Use Home to align its paragraph. Save and reopen to check the result independently of the source file.
+
+Equations use Unicode with simple superscript and subscript notation such as x^2 and x_{ij}. There is no TeX engine. Links retain HTTP or HTTPS targets without launching a browser. Footnotes store editable text with a marker. Page and section breaks mark boundaries. Headers, footers and number formats are section settings. The continuous WPF surface has no fixed-page compositor for placing footnotes, repeating headers or calculating page numbers. No DOCX or PDF writer consumes these settings yet.
+
+Multilevel lists need persistent numbering definitions. Generated contents, managed citations, cross-references and figure lists need a document-wide reference index and field updates. The editor has no whole-document spelling or academic review service. Selection assistance remains available.
+
+## Library removal
+
+Use the document menu to inspect details or delete a record. Review the affected links before confirming. Cancel leaves everything intact. Confirmation removes the Library record and active associations. Historical hashes in saved knowledge and conversations remain. Reimport identical bytes to reopen a retained comparison draft. Only the generated managed copy is eligible for cleanup. If it is locked, close the program holding it and retry cleanup in Library. Embedded pictures are separate and survive deletion. Unused picture bytes are retained until a future reclamation policy is available.
+
 ## Storage and checks
 
-Close Studio and back up the entire local SmartBubbleAcademic folder before using a development build with important material. Schema 3 upgrades prior databases transactionally. Older builds may refuse the upgraded database. DPAPI protects provider keys. The database itself stores academic text locally in plaintext. Avoid concurrent editing in multiple app instances.
+Close Studio and back up the entire local SmartBubbleAcademic folder before using a development build with important material. Schema 4 upgrades prior databases transactionally. Older builds may refuse the upgraded database. DPAPI protects provider keys. The database itself stores academic text locally in plaintext. Avoid concurrent editing in multiple app instances.
 
-Run the README smoke commands in order in the same directory and Windows account. They exercise isolated data, write 16 WPF captures into artifacts/redesign and check reopening from another process. The missing-provider status is intentional. No live inference, microphone input or real user database is required.
+Run the README smoke commands in order in the same directory and Windows account. They exercise isolated data, write 16 WPF captures into artifacts/redesign and 15 more into artifacts/phase21 and check reopening from another process. The missing-provider status is intentional. No live inference, microphone input or real user database is required.
 
 For manual release checks, create a subject, link a file, select it and ask the Agent. Remove the chip and verify history isolation. Try dictation with each installed recognizer. Open a thesis, type different text into a chapter and child, rename and reorder them, mark completion, restart and verify the text and progress. Cancel a deletion before confirming on a disposable project. Try the six ribbon tabs, light and dark themes and Arabic RTL. Check keyboard reachability at 1366 × 768 and 1920 × 1080 with Windows scaling of 100%, 125%, 150% and 200%.

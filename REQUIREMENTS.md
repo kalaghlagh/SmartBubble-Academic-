@@ -23,3 +23,5 @@ Preserve the foundation and migrate existing databases transactionally. All AI c
 Keep Research Brain focused on research projects, subjects, selected sources, notes, confirmed memory and academic preferences. Academic Agent presents conversation history, reviewed drafts, removable context, attachments and optional installed Windows dictation. Route all generation through the shared request pipeline. Preserve local-only policy and approval for cloud requests.
 
 Keep stable thesis section identifiers, independent bodies, explicit progress and deterministic assembly. Save before navigation, retain failed edits for retry and confirm destructive actions. Preserve schema 2 data and existing originals. Exercise isolated restart in Windows CI without external models. See [workspace guide](docs/Workspaces.md) for supported commands and deferred features.
+
+Round-trip structured sections, captions and pictures across navigation and restart. Keep document direction independent of UI language. Confirm Library deletion against current associations, preserve originals and recover from locked managed copies.

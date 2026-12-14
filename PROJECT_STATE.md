@@ -1,3 +1,11 @@
+# Phase 2.1 · 14 December 2026
+
+Branch fix/phase2-1-workspace-refinement builds on 0e0c9c1. Previously most Insert commands were disabled and the surface captured paragraphs and runs. The shared WPF editor now persists structured objects and lists. Thesis rows use fixed action columns. Library removal checks dependencies and queues failed cleanup. Schema 4 preserves existing sections. See [commands and limits](docs/Workspaces.md).
+
+Local Windows restore, Debug and Release builds (zero warnings or errors), publish and all 94 tests passed. Coverage includes a populated schema 3 upgrade, table undo and redo, picture isolation and locked files. Debug and published Release both passed --smoke followed by --smoke-reopen. The WPF harness checked cell text, captions, resized picture, equation, symbol, link, footnote, breaks and header across section changes and process restart. Library cancellation and deletion preserved the external fixture. Fifteen phase21 captures cover commands, menus, structure, dialogs, Arabic RTL with a French document and both themes.
+
+Automated UI checks used isolated data and supplied the picture path directly. Manual input, physical scaling, live services and large documents remain unqualified. No Phase 3 work started.
+
 # Academic workspace redesign · 14 December 2026
 
 Branch feature/academic-workspace-redesign extends Phase 2 commit dde6b75. The starting Windows build and 69 tests passed. Research Brain now manages projects, subjects, sources and knowledge. Academic Agent provides the conversation UI. Both reuse the same planning, memory and provider services. Thesis Builder and Reformatting share a section-aware WPF ribbon editor. See [operations and limits](docs/Workspaces.md).

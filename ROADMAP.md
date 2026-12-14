@@ -3,6 +3,7 @@
 1. Windows foundation with working shell, local persistence, tests, documented limits and CI.
 2. Provider manager and Research Brain core implemented. Live provider qualification remains separate from offline tests.
    * Workspace redesign extends Phase 2 with academic projects and subjects, conversational Agent UI, section editing, local dictation and comparison drafts. Qualify speech devices, display scaling and live inference separately.
+   * Phase 2.1 includes structured insertion and safe Library removal. Pagination, advanced styles and export remain deferred.
 3. Document intelligence after validating PaddleOCR-VL 1.8 on the target platform.
 4. Library indexing, retrieval and grounding.
 5. Shared editor, pagination and interchange testing.

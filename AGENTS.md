@@ -13,3 +13,4 @@ Read PROJECT_STATE.md, REQUIREMENTS.md and ARCHITECTURE.md before changes. The w
 * Preserve schema 1 and 2 upgrades to version 3. Use section IDs for content. Persist pending edits before navigation and keep a failed save dirty. Keep child text separate during traversal. Require confirmation for subtree deletion.
 * Run --smoke and then --smoke-reopen from the same directory and account. Use isolated fixtures only. See docs/Workspaces.md.
 * Preserve user edits, commit focused changes, never force push or merge automatically.
+* Preserve upgrades through schema 4. Keep embedded pictures separate from Library copies. Never delete external paths. Exercise structured round trips and locked archive retries.

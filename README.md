@@ -544,3 +544,5 @@ The project license has not yet been selected.
 **Smart Bubble Academic Studio**
 
 *Research smarter. Learn deeper. Create better.*
+
+Phase 2.1 supports editable tables and embedded pictures in the shared ribbon. Back up local data before opening older databases with schema 4. See [workspace instructions](docs/Workspaces.md) for insertion, Library removal, cleanup and layout limitations. Windows smoke runs write 15 additional captures to artifacts/phase21.
