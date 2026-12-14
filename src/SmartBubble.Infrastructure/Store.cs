@@ -33,7 +33,8 @@ public sealed partial class Store : IStore, IResearchStore, IAcademicStore
             case 1: break;
             case 2: goto Upgrade;
             case 3: goto Assets;
-            case 4: tx.Commit(); return;
+            case 4: goto Jobs;
+            case 5: tx.Commit(); return;
             default: throw new InvalidDataException("Unsupported database version");
         }
         cmd.CommandText = """
@@ -60,6 +61,12 @@ public sealed partial class Store : IStore, IResearchStore, IAcademicStore
             CREATE TABLE IF NOT EXISTS cleanup(hash TEXT PRIMARY KEY);
             PRAGMA user_version=4;
             """;
+        cmd.ExecuteNonQuery();
+    Jobs:
+        cmd.CommandText = """
+        CREATE TABLE IF NOT EXISTS extraction(hash TEXT, key TEXT, state INTEGER, payload TEXT, PRIMARY KEY(hash,key));
+        PRAGMA user_version=5;
+        """;
         cmd.ExecuteNonQuery(); tx.Commit();
     }
     SqliteConnection Open()

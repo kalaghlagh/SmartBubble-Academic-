@@ -2,10 +2,10 @@ namespace SmartBubble.Domain;
 
 public enum Direction { Ltr, Rtl }
 public enum Kind { Paragraph, Heading, Run, Table, Row, Cell, Image, Equation, Footnote, Citation, PageBreak, SectionBreak, Hyperlink, Caption, List, ListItem }
-public record Origin(string DocumentHash, int? Page, double? Confidence);
+public record Origin(string DocumentHash, int? Page, double? Confidence, Bounds? Box = null, int Order = 0, string? Method = null, string? Backend = null, string? Revision = null, string? SourceId = null);
 public record Geometry(double WidthMm = 210, double HeightMm = 297, double MarginMm = 25);
 public record Element(Guid Id, Kind Kind, string? Text = null, Element[]? Children = null,
-    Direction Direction = Direction.Ltr, Origin? Source = null, string? ResourceId = null, int? Level = null, Typography? Style = null, double? Width = null, string? Caption = null);
+    Direction Direction = Direction.Ltr, Origin? Source = null, string? ResourceId = null, int? Level = null, Typography? Style = null, double? Width = null, string? Caption = null, int Columns = 1, int Rows = 1);
 public record Document(Guid Id, Geometry Page, Element[] Body, Direction Direction = Direction.Ltr, int Schema = 1, PageSettings? Settings = null)
 {
     public IEnumerable<(Guid Target, Kind Type, int Number, string Text)> Captions()
@@ -33,4 +33,4 @@ public record Thesis(Guid Id, string Title, string Subtitle = "", string Student
 public record Source(string Hash, string Title, string Extension, long Bytes, string Category = "",
     string Collection = "", string Author = "", string Doi = "", string Notes = "");
 public record Preferences(string Language = "en", bool Light = false, string Citation = "APA",
-    string Imports = "", bool OfflineOnly = true, string ProviderMode = "Local", string Device = "CPU", bool SystemTheme = false, bool EnterSends = true);
+    string Imports = "", bool OfflineOnly = true, string ProviderMode = "Local", string Device = "CPU", bool SystemTheme = false, bool EnterSends = true, string ModelFolder = "", int NativeWorkers = 1);

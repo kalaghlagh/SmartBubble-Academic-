@@ -57,6 +57,7 @@ public sealed partial class Store
             var actual = InspectSource(source, tx);
             if (!actual.Owners.SequenceEqual(confirmed.Owners) || actual.HasDraft != confirmed.HasDraft || actual.HistoricalReferences != confirmed.HistoricalReferences) throw new InvalidOperationException();
             using var cmd = Command(db, """
+                DELETE FROM extraction WHERE hash=$p0;
                 DELETE FROM links WHERE hash=$p0;
                 DELETE FROM records WHERE kind='Source' AND id=$p0;
                 INSERT OR IGNORE INTO cleanup VALUES($p0);

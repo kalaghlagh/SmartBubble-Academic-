@@ -1,7 +1,7 @@
 using SmartBubble.Domain;
 namespace SmartBubble.Application;
 
-public interface IAcademicStore
+public interface IAcademicStore : IExtractionStore
 {
     string StorePicture(byte[] png);
     byte[] Picture(string hash);
