@@ -17,7 +17,7 @@ A loopback server is a separate trust boundary. The app cannot police its downst
 
 ## Lifecycle and evidence
 
-The desktop builds an academic request from the active thesis project and subject. The subject dropdown derives from project specializations and Library categories. No project means an unassigned scope with no project memory. Chat titles and histories are scoped to project and subject. Start a new conversation to reset the selected sources and draft. Rename or remove the current chat from the left pane. Deleting a thesis also deletes its chats, turns and memory after confirmation.
+In Research Brain open a research project or academic subject, select sources and choose Ask Academic Agent. This starts a fresh conversation with a visible context chip. For a thesis alone use the Agent header menu. Use the history drawer to reopen, rename or delete a conversation. New chat clears draft and source selection within the current scope. Removing the workspace chip starts an unassigned conversation. Confirming thesis deletion removes its own chats, sections and memory. Linked research workspaces survive. See [workspace operations](Workspaces.md).
 
 The objective is limited to 4,000 characters and pasted evidence to 10,000. The prompt builder budgets 24,000 UTF-16 code units across system instructions and serialized user context. This is a character budget, not exact token counting. Include at most six selected records and six recent completed exchanges. Older exchanges drop first. Prior excerpts are not automatically resent. The UI loads the latest 50 turns. Retry and regenerate append a new exchange using the current context and original objective and pasted text.
 

@@ -9,7 +9,7 @@ Desktop references Application, Infrastructure, Documents, AI and IPC. Infrastru
 | Engine | Responsibility |
 |---|---|
 | Research Brain | Classify intent, build context, plan, invoke the provider manager and validate outputs. |
-| Academic Agent | Validate approvals and dispatch controlled academic tasks. |
+| Academic Agent | Present conversations and contextual requests. Typed task dispatch remains future work. |
 | Academic Engine | Learning, writing, analysis, research and citation logic. |
 | Knowledge Engine | Index, retrieve and ground responses in source material. |
 | Document Intelligence | Parse, normalize and extract into Domain.Document through a cancellable Python contract. |
@@ -22,6 +22,12 @@ The engines and editor directories reserve future locations. No Python process s
 %LOCALAPPDATA%/SmartBubbleAcademic holds studio.db, .source archives and copies. SQLite version 2 preserves version 1 typed records and adds indexed chats and turns. Transactions protect migrations and mutations. Imports stage files, check signatures, hash and promote before inserting metadata. A crash can leave an unreferenced archive that a repeated import can reuse. Duplicates retain existing metadata. Open copy invokes the Windows handler on a verified copy with a permitted extension. Edits never change the archive.
 
 DPAPI uses CurrentUser with per-provider entropy. ProviderManager verifies per-attempt consent, expiry, destination, request identity and payload hash. Keys are DPAPI-protected separately and bound to the saved base URL. Preferences alone cannot authorize transmission. Diagnostics record exception types, codes and stack traces.
+
+## Academic workspace redesign
+
+Shell hosts six destinations plus the focused editor. Agent owns input and history. ResearchViewModel binds the workspace and selected hashes, merges profile overrides and routes through the same academic and provider services as selection assistance. WindowsVoice opens the local Windows recognizer on demand. It only edits draft text.
+
+IAcademicStore extends the capabilities of the existing SQLite Store. Schema 3 adds sections, links and knowledge in one upgrade transaction. Typed records hold Workspace, AcademicProfile, Outline and the active thesis identifier. SectionSession controls the dirty flag and commits a captured document and outline atomically. DocumentSurface translates supported WPF blocks and runs to the shared domain document. Compare drafts use an independent book derived from the source hash. See [workspace details](docs/Workspaces.md).
 
 ## Phase 2 request lifecycle
 

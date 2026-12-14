@@ -17,3 +17,9 @@ See PROJECT_STATE.md for actual coverage and limitations. README includes future
 ## Phase 2 requirements
 
 Preserve the foundation and migrate existing databases transactionally. All AI calls require a centrally configured provider, endpoint validation and offline policy. Require consent per remote attempt. Never persist plaintext keys. Provide cancellable streaming, bounded retries and ordered opt-in fallback without partial replay. Scope history and confirmed memory by project. Include only selected metadata and pasted evidence in bounded academic context. Keep planning and output checks deterministic when possible. Provide inert rendering, failure recovery and explicit unsupported states. Automated provider tests must run without live services or keys. See [provider and research guide](docs/ResearchBrain.md).
+
+## Academic workspace acceptance
+
+Keep Research Brain focused on research projects, subjects, selected sources, notes, confirmed memory and academic preferences. Academic Agent presents conversation history, reviewed drafts, removable context, attachments and optional installed Windows dictation. Route all generation through the shared request pipeline. Preserve local-only policy and approval for cloud requests.
+
+Keep stable thesis section identifiers, independent bodies, explicit progress and deterministic assembly. Save before navigation, retain failed edits for retry and confirm destructive actions. Preserve schema 2 data and existing originals. Exercise isolated restart in Windows CI without external models. See [workspace guide](docs/Workspaces.md) for supported commands and deferred features.

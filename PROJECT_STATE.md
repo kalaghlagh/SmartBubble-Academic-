@@ -1,3 +1,13 @@
+# Academic workspace redesign · 14 December 2026
+
+Branch feature/academic-workspace-redesign extends Phase 2 commit dde6b75. The starting Windows build and 69 tests passed. Research Brain now manages projects, subjects, sources and knowledge. Academic Agent provides the conversation UI. Both reuse the same planning, memory and provider services. Thesis Builder and Reformatting share a section-aware WPF ribbon editor. See [operations and limits](docs/Workspaces.md).
+
+Local validation on Windows passed NuGet restore, Debug and Release builds with zero warnings and errors, all 81 tests, Debug WPF launch, published Release executable launch and a second published process reopening the isolated database. The smoke harness exercised the thesis form, attachment and draft controls, formatted chapter text, child isolation, autosave, navigation, appearance settings and preview. It captured 16 WPF views using temporary fixtures. Logical sizes included 683 × 384 through 1920 × 1080. CI runs the test suite and published WPF checks. Consult GitHub Actions for the current push outcome.
+
+Physical display scaling, live microphone accuracy, provider inference, long-document load and manual end-to-end interaction remain unqualified. Local Windows desktop recognizers were registered for English and French. Arabic recognition was unavailable on this host. Some technical labels remain English. No OCR, indexing, autonomous execution, advanced export or Phase 3 work was initiated.
+
+## Historical validation
+
 # Phase 2 status · 14 December 2026
 
 Branch phase2/ai-research-brain-core starts at verified Phase 1 commit 309529c. Phase 1 built with zero warnings or errors and passed its original 14 tests before edits. The prior GitHub run was successful. Windows hardware matches the baseline below.
@@ -35,4 +45,3 @@ Research uses thesis projects and metadata categories/specializations for contex
 PDF previews cover up to six pages. DOCX preview shows bounded text without formatting. Image previews depend on installed codecs. PDF rendering, file dialogs, external viewers and deletion confirmation need interactive checks. The outline and A4 surface are previews. No editor runtime, pagination, DOCX export, OCR, indexing, AI execution, Python worker or installer. No native Windows Radeon OCR runtime verified. See docs/PaddleOCR.md.
 
 Phase 2 was subsequently authorized. See the current status above.
-

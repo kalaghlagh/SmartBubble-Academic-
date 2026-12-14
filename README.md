@@ -12,6 +12,12 @@
 
 ---
 
+## Current Windows build
+
+[Workspace guide](docs/Workspaces.md) · [AI providers and privacy](docs/ResearchBrain.md) · [Validation status](PROJECT_STATE.md)
+
+Research Brain organizes projects, subjects and evidence. Academic Agent hosts conversations. Thesis Builder opens a focused, section-based writing workspace. The broader objectives below describe the product roadmap.
+
 ## Overview
 
 Smart Bubble Academic Studio is an AI-powered Windows desktop application designed for university students, academic researchers, postgraduate students, professors, and lecturers.
@@ -456,14 +462,15 @@ dotnet build --no-restore
 dotnet test --no-build
 dotnet build -c Release --no-restore
 dotnet run --project src/SmartBubble.Desktop --no-build -- --smoke
+dotnet run --project src/SmartBubble.Desktop --no-build -- --smoke-reopen
 dotnet run --project src/SmartBubble.Desktop --no-build
 ```
 
-The smoke check uses a temporary profile and writes application captures under artifacts. Use Ctrl+1 through Ctrl+6 to navigate and Ctrl+K then Enter to search Library metadata. Save a thesis title, select Open, then return to Thesis Builder to rename it. Import a document twice to check duplicate handling. Restart to verify settings and saved records. See PROJECT_STATE.md for tested scope.
+The smoke check uses a temporary profile and writes application captures under artifacts. Use Ctrl+1 through Ctrl+6 to navigate and Ctrl+K to search Library metadata. In Thesis Builder choose New project, enter a title and create it. Use the structure icon to switch sections, then return to Thesis Builder to rename the thesis. Import a document twice to check duplicate handling. Restart to verify settings and saved records. See PROJECT_STATE.md for tested scope.
 
 ### Research Brain quick start
 
-Open Settings → AI providers. Local only is the default. Configure a running loopback server with a locally installed model, or explicitly allow remote requests under Storage & privacy. Save the profile, refresh its catalog if supported, select the model and save again. In Research Brain use Ctrl+Enter to send and Esc to stop. Only paste content you intend to store locally and disclose to the chosen model. Imported files supply metadata only.
+Open Settings → AI providers. Local only is the default. Configure a running loopback server with a locally installed model, or explicitly allow remote requests under Storage & privacy. Save the profile, refresh its catalog if supported, select the model and save again. In Academic Agent use Ctrl+Enter to send and Esc to stop. Only paste content you intend to store locally and disclose to the chosen model. Imported files supply metadata only.
 
 Read the [provider and research guide](docs/ResearchBrain.md) before live testing. Cloud inference may incur charges. The automatic tests do not contact providers.
 
@@ -524,7 +531,7 @@ Every development phase must document its actual test results, known limitations
 
 ## Project Status
 
-The Phase 2 development branch includes the Windows foundation, centralized AI providers and persistent Research Brain conversations. See PROJECT_STATE.md for verified capabilities.
+The workspace redesign extends Phase 2 with local academic workspaces, Academic Agent chat, a shared ribbon and persistent thesis sections. See PROJECT_STATE.md for verified capabilities.
 
 The features described in this README represent the intended product scope and development roadmap. They should not be interpreted as already implemented or validated functionality.
 
