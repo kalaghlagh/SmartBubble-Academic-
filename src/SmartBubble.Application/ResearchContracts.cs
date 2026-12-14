@@ -42,11 +42,11 @@ public interface IResearchStore
 public record Chat(Guid Id, Guid Project, string Subject, string Title);
 public enum State { Streaming, Complete, Cancelled, Failed }
 public record Turn(Guid Id, Guid Chat, DateTimeOffset Created, string Question, string Evidence, Intent Intent,
-    string Answer = "", State State = State.Streaming, Outcome? Result = null, string[]? Warnings = null, DateTimeOffset? Finished = null, Artifact? Artifact = null);
+    string Answer = "", State State = State.Streaming, Outcome? Result = null, string[]? Warnings = null, DateTimeOffset? Finished = null, Artifact? Artifact = null, string[]? SourceHashes = null);
 public record Memory(Guid Project, bool Enabled = true, string Preferences = "", string Objectives = "", string Facts = "", string Decisions = "", string Summary = "");
 public enum Intent { Question, Explain, Learn, Summary, Writing, Plan, Literature, Compare, Gap, Quiz, Flashcards, Teach, Document, Thesis, Ambiguous, MindMap }
 public record ResearchInput(string Objective, string Evidence, Thesis? Project, string Subject, Preferences Preferences,
-    Source[] Sources, Memory Memory, List<Turn> History, string Detail = "Standard", Intent? Action = null);
+    Source[] Sources, Memory Memory, List<Turn> History, string Detail = "Standard", Intent? Action = null, Workspace? Space = null, Dictionary<string, string>? Profile = null);
 public record Plan(Intent Intent, string Objective, string[] Context, string[] Capabilities, string[] Steps, string Expected, string[] Missing, string[] Checks);
 public record Preparation(Plan Plan, Prompt Prompt, string[] EvidenceIds);
 public interface IRequestBuilder { Preparation Prepare(ResearchInput input); }

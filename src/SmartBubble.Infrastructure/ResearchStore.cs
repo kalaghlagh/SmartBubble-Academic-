@@ -44,7 +44,7 @@ public sealed partial class Store
         Execute("INSERT INTO chats VALUES($p0,$p1,$p2,$p3) ON CONFLICT(id) DO UPDATE SET title=excluded.title",
             chat.Id, chat.Project, chat.Subject, chat.Title);
     }
-    public void DeleteChat(Guid id) => Execute("DELETE FROM chats WHERE id=$p0", id);
+    public void DeleteChat(Guid id) => Execute("DELETE FROM links WHERE owner=$p0; DELETE FROM chats WHERE id=$p0", id);
     public void Put(Turn turn) => Execute("INSERT INTO turns(id,chat,payload) VALUES($p0,$p1,$p2) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
         turn.Id, turn.Chat, JsonSerializer.Serialize(turn));
     public List<Turn> Turns(Guid chat, int limit = 50)

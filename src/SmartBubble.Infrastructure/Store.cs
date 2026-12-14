@@ -7,7 +7,7 @@ using System.IO.Compression;
 
 namespace SmartBubble.Infrastructure;
 
-public sealed partial class Store : IStore, IResearchStore
+public sealed partial class Store : IStore, IResearchStore, IAcademicStore
 {
     readonly string root;
     readonly string connection;
@@ -31,7 +31,8 @@ public sealed partial class Store : IStore, IResearchStore
                 cmd.ExecuteNonQuery();
                 break;
             case 1: break;
-            case 2: tx.Commit(); return;
+            case 2: goto Upgrade;
+            case 3: tx.Commit(); return;
             default: throw new InvalidDataException("Unsupported database version");
         }
         cmd.CommandText = """
@@ -40,6 +41,16 @@ public sealed partial class Store : IStore, IResearchStore
             CREATE TABLE turns(seq INTEGER PRIMARY KEY,id TEXT UNIQUE,chat TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,payload TEXT NOT NULL);
             CREATE INDEX history ON turns(chat,seq);
             PRAGMA user_version=2;
+            """;
+        cmd.ExecuteNonQuery();
+    Upgrade:
+        cmd.CommandText = """
+            CREATE TABLE sections(id TEXT PRIMARY KEY, book TEXT NOT NULL, payload TEXT NOT NULL);
+            CREATE INDEX section_book ON sections(book);
+            CREATE TABLE links(owner TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY(owner,hash));
+            CREATE TABLE knowledge(id TEXT PRIMARY KEY,owner TEXT NOT NULL,payload TEXT NOT NULL);
+            CREATE INDEX knowledge_owner ON knowledge(owner);
+            PRAGMA user_version=3;
             """;
         cmd.ExecuteNonQuery();
         tx.Commit();
@@ -99,7 +110,7 @@ public sealed partial class Store : IStore, IResearchStore
         if (id == Guid.Empty) throw new ArgumentException();
         using var db = Open();
         using var tx = db.BeginTransaction();
-        using var cmd = Command(db, "DELETE FROM chats WHERE project=$p0; DELETE FROM records WHERE id=$p0 AND kind IN ('Thesis','Memory')", id);
+        using var cmd = Command(db, "DELETE FROM links WHERE owner IN (SELECT id FROM chats WHERE project=$p0); DELETE FROM chats WHERE project=$p0; DELETE FROM sections WHERE book=$p0; UPDATE records SET payload=json_set(payload,'$.ThesisId',NULL) WHERE kind='Workspace' AND json_extract(payload,'$.ThesisId')=$p0; DELETE FROM records WHERE kind='Active' AND json_extract(payload,'$.Id')=$p0; DELETE FROM links WHERE owner=$p0; DELETE FROM records WHERE id=$p0 AND kind IN ('Thesis','Memory','Outline','AcademicProfile')", id);
         cmd.Transaction = tx;
         cmd.ExecuteNonQuery();
         tx.Commit();
