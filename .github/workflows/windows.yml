@@ -1,4 +1,4 @@
-name: Windows foundation
+name: Windows academic studio
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -13,7 +13,12 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet restore SmartBubble.sln
       - run: dotnet build SmartBubble.sln --no-restore
-      - run: dotnet test SmartBubble.sln --no-build
+      - run: dotnet test SmartBubble.sln --no-build --logger "trx;LogFileName=studio.trx" --results-directory artifacts/tests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-test-results
+          path: artifacts/tests/*.trx
       - run: dotnet build SmartBubble.sln -c Release --no-restore
       - run: dotnet publish src/SmartBubble.Desktop -c Release --no-build -o artifacts/windows
       - uses: actions/upload-artifact@v4
