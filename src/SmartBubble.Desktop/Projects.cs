@@ -7,13 +7,13 @@ namespace SmartBubble.Desktop;
 
 public sealed partial class Shell
 {
-    const string CreateProject = "＋  New project|＋  Nouveau projet|＋  مشروع جديد";
-    const string Continue = "Continue writing|Continuer la rédaction|متابعة الكتابة";
-    const string Structure = "Thesis structure|Structure de la thèse|هيكل الرسالة";
-    const string Complete = "Completed|Terminé|مكتمل";
-    const string Started = "In progress|En cours|قيد العمل";
-    const string Pending = "Not started|Non commencé|لم يبدأ";
-    static readonly string[] InitialTitles = ["Cover page|Page de garde|صفحة العنوان", "Dedication|Dédicace|الإهداء", "Acknowledgements|Remerciements|الشكر", "Abstract|Résumé|الملخص", "Table of contents|Sommaire|المحتويات", "List of figures|Liste des figures|قائمة الأشكال", "List of tables|Liste des tableaux|قائمة الجداول", "List of abbreviations|Abréviations|الاختصارات", "General introduction|Introduction générale|المقدمة", "Chapter I|Chapitre I|الفصل الأول", "Chapter II|Chapitre II|الفصل الثاني", "General conclusion|Conclusion générale|الخاتمة", "Recommendations|Recommandations|التوصيات", "Bibliography|Bibliographie|المراجع", "Appendices|Annexes|الملاحق"];
+    const string CreateProject = UiNewProject;
+    const string Continue = UiContinueWriting;
+    const string Structure = UiThesisStructure;
+    const string Complete = UiCompleted;
+    const string Started = UiInProgress;
+    const string Pending = UiNotStarted;
+    static readonly string[] InitialTitles = [UiCoverPage, UiDedication, UiAcknowledgements, UiAbstract, UiTableOfContents, UiListOfFigures, UiListOfTables, UiListOfAbbreviations, UiGeneralIntroduction, UiChapterI, UiChapterII, UiGeneralConclusion, UiRecommendations, UiBibliography, UiAppendices];
     Outline NewOutline(Guid id) => Outline.Create(id, InitialTitles.Select(L));
     UIElement Projects()
     {
@@ -29,13 +29,13 @@ public sealed partial class Shell
             {
                 var project = filtered[i];
                 if (i == 0 && search.Text.Trim() != "") table.Children.Add(Pad(H(Search), 8));
-                else if (i < 2 && search.Text.Trim() == "") table.Children.Add(Pad(T(i == 0 ? "Current project|Projet actuel|المشروع الحالي" : "Other projects|Autres projets|مشاريع أخرى", 14, "Muted", true), 8));
+                else if (i < 2 && search.Text.Trim() == "") table.Children.Add(Pad(T(i == 0 ? UiCurrentProject : UiOtherProjects, 14, "Muted", true), 8));
                 var book = data.Book(project.Id); int progress = book?.Progress ?? 0;
                 var more = More((OpenLabel, () => OpenBook(project)), (Edit, () => ProjectForm(project)),
                     (Rename, () => AskName(Rename, project.Title, title => UpdateProject(project with { Title = title }))),
                     (DeleteLabel, () =>
                     {
-                        if (!Confirm("Delete thesis, sections, memory and chats?|Supprimer thèse, sections, mémoire et discussions ?|حذف الرسالة والأقسام والذاكرة والمحادثات؟")) return;
+                        if (!Confirm(UiDeleteThesisSectionsMemoryAnd)) return;
                         if (research.Project == project.Id) research.Bind(vm, null, null, "", []);
 
                         vm.Delete(project);
@@ -45,7 +45,7 @@ public sealed partial class Shell
                 var info = Stack(Frame(T(project.Degree, 13, "Sky", true), right: more), title);
                 if (project.Subtitle != "") info.Children.Add(TLiteral(project.Subtitle));
                 info.Children.Add(Hint(string.Join("    ·    ", new[] { project.University, project.Year, book?.Modified.LocalDateTime.ToString("d") }.Where(x => !string.IsNullOrEmpty(x)))));
-                info.Children.Add(Frame(Hint("Project progress|Progression|تقدم المشروع"), right: T(progress + "%", 14, "Positive", true)));
+                info.Children.Add(Frame(Hint(UiProjectProgress), right: T(progress + "%", 14, "Positive", true)));
                 var bar = new ProgressBar { Height = 6, Value = progress, Foreground = B("Positive"), Background = B("Line"), BorderThickness = new(0), Margin = new(4, 0, 4, 15) };
                 info.Children.Add(bar);
                 info.Children.Add(Row(Btn(i == 0 ? Continue : OpenLabel, () => OpenBook(project), i == 0)));
@@ -66,11 +66,11 @@ public sealed partial class Shell
                 }
                 table.Children.Add(Card(Frame(info, left: cover), i == 0 ? 24 : 14));
             }
-            if (filtered.Count == 0) table.Children.Add(Card(Stack(Hint(Empty), Btn("Create first project|Créer un projet|إنشاء مشروع", () => ProjectForm())), 24));
+            if (filtered.Count == 0) table.Children.Add(Card(Stack(Hint(Empty), Btn(UiCreateFirstProject, () => ProjectForm())), 24));
         }
         search.TextChanged += (_, _) => Refresh(); Refresh();
         table.MaxWidth = 960;
-        return Pad(Scroll(Stack(Header(Names[2], "Manage and continue your academic projects|Gérez vos projets universitaires|إدارة مشاريعك الأكاديمية", Btn(CreateProject, () => ProjectForm(), true)), Row(Hint(Search), search), Pad(table, 15))));
+        return Pad(Scroll(Stack(Header(Names[2], UiManageAndContinueYourAcademic, Btn(CreateProject, () => ProjectForm(), true)), Row(Hint(Search), search), Pad(table, 15))));
     }
     void UpdateProject(Thesis project)
     {
@@ -101,14 +101,14 @@ public sealed partial class Shell
         {
             var chooser = new OpenFileDialog { Filter = filter }; if (chooser.ShowDialog(this) == true) box.Text = chooser.FileName;
         }));
-        var form = Stack(Field(L(TitleField) + " *", title), Field("Subtitle|Sous-titre|العنوان الفرعي", sub),
-            Columns(2, Field("Student name|Étudiant|الطالب", student), Field("Degree|Diplôme|الدرجة", pick),
-                Field("University|Université|الجامعة", uni), Field("Faculty|Faculté|الكلية", faculty),
-                Field("Department|Département|القسم", dept), Field(Specialty, spec),
-                Field("Supervisor|Directeur|المشرف", supervisor), Field("Academic year|Année universitaire|السنة الجامعية", year),
-                Field(LanguageField, language), Field("University logo|Logo universitaire|شعار الجامعة", Browse(logo, "Images|*.jpg;*.png;*.jpeg"))),
-            Field("Template|Modèle|القالب", Browse(template, "Templates|*.docx;*.dotx")));
-        Form(old == null ? "Create a new thesis|Créer une thèse|إنشاء رسالة جديدة" : Edit, form, () =>
+        var form = Stack(Field(L(TitleField) + " *", title), Field(UiSubtitleLabel, sub),
+            Columns(2, Field(UiStudentName, student), Field(UiDegree, pick),
+                Field(UiUniversity, uni), Field(UiFaculty, faculty),
+                Field(UiDepartment, dept), Field(Specialty, spec),
+                Field(UiSupervisor, supervisor), Field(UiAcademicYear, year),
+                Field(LanguageField, language), Field(UiUniversityLogo, Browse(logo, "Images|*.jpg;*.png;*.jpeg"))),
+            Field(UiTemplate, Browse(template, "Templates|*.docx;*.dotx")));
+        Form(old == null ? UiCreateANewThesis : Edit, form, () =>
         {
             if (string.IsNullOrWhiteSpace(title.Text)) { title.Focus(); return false; }
             p = new(p.Id, title.Text.Trim(), sub.Text, student.Text, degree, spec.Text, uni.Text, faculty.Text, dept.Text, supervisor.Text, year.Text, language.Text, logo.Text, template.Text);

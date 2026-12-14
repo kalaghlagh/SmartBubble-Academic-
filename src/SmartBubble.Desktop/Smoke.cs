@@ -63,7 +63,7 @@ public sealed partial class Shell
         var question = writer.Document.Blocks.FirstBlock!;
         writer.Selection.Select(question.ContentStart, question.ContentEnd);
         UpdateLayout();
-        Controls<Button>(this).Single(x => Equals(x.Content, "B")).Command.Execute(null);
+        Controls<Button>(this).Single(x => Equals(x.Tag, BoldLabel)).Command.Execute(null);
         writer.CaretPosition = writer.Document.ContentStart;
         await Task.Delay(1350);
         if (session.Dirty || data.Content(chapter.Id) == null) throw new InvalidOperationException();
@@ -75,7 +75,7 @@ public sealed partial class Shell
         if (!TextContent().StartsWith("How does rainfall")) throw new InvalidOperationException();
         if (data.Content(chapter.Id)!.Body[0].Children?.First().Style?.Bold != true) throw new InvalidOperationException();
         UpdateLayout();
-        Controls<Button>(this).Single(x => Equals(x.Content, "Layout")).Command.Execute(null);
+        Controls<Button>(this).Single(x => Equals(x.Tag, LayoutTab)).Command.Execute(null);
         if (ribbonTab != 2) throw new InvalidOperationException();
         await Capture("11-chapter");
         ribbonTab = 0; structureOpen = false;
@@ -127,6 +127,7 @@ public sealed partial class Shell
         if (Controls<ListBox>(this).Single().Items.Count != 0) throw new InvalidOperationException();
         global.Text = "chapter";
         if (Controls<ListBox>(this).Single().Items.Count != 1) throw new InvalidOperationException();
+        await CheckRefinement(source);
         vm.Navigate(Screen.Settings); await Capture("14-settings");
         foreach (var (width, height) in new[] { (1366, 768), (1093, 614), (910, 512), (683, 384), (1920, 1080) })
         {
@@ -158,15 +159,23 @@ public sealed partial class Shell
     {
         if (!vm.Rtl || !vm.Options.Light || data.Spaces().Count != 6 || data.ActiveBook != vm.Projects.Single().Id || data.Conversations().Count != 1) throw new InvalidOperationException();
         OpenBook(vm.Projects.Single());
-        if (!TextContent().StartsWith("How does rainfall") || TextContent().Contains("Site selection")) throw new InvalidOperationException();
+        VerifyStructures();
+        if (vm.Sources.Count != 0 || !TextContent().StartsWith("How does rainfall") || TextContent().Contains("Site selection")) throw new InvalidOperationException();
     }
-    async Task Capture(string name)
+    async Task Capture(string name, ContextMenu? menu = null)
     {
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         UpdateLayout();
         var view = (FrameworkElement)Content;
         var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)view.ActualWidth, (int)view.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bmp.Render(this);
+        if (menu != null)
+        {
+            var point = PointFromScreen(menu.PointToScreen(new Point()));
+            var overlay = new DrawingVisual();
+            using (var dc = overlay.RenderOpen()) dc.DrawRectangle(new VisualBrush(menu), null, new Rect(point, menu.RenderSize));
+            bmp.Render(overlay);
+        }
         var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
         png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
         using var file = System.IO.File.Create($"artifacts/redesign/{name}.png");

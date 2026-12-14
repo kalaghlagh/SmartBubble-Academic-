@@ -69,13 +69,13 @@ public sealed partial class Shell
         dialog.SizeChanged += (_, e) => card.MaxHeight = Math.Max(220, e.NewSize.Height - 44);
         card.Loaded += (_, _) => card.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
-    void Form(string title, UIElement body, Func<bool> apply, string submit = Save, double width = 590, Action? after = null)
+    void Form(string title, UIElement body, Func<bool> apply, string submit = Save, double width = 590, Action? after = null, string validation = Required)
     {
         var error = T("", 12, "Sky");
         body.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => error.Text = ""));
         var save = Btn(submit, () =>
         {
-            if (!apply()) { error.Text = L(Required); return; }
+            if (!apply()) { error.Text = L(validation); return; }
             Dismiss(); if (after == null) Render(); else after();
         }, true);
         save.MinWidth = 104;

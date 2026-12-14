@@ -20,16 +20,16 @@ public sealed partial class Shell
     readonly Dictionary<Guid, int> positions = [];
     TextBlock? savedState, words;
     Border paper = null!;
-    const string Saved = "Saved|Enregistré|محفوظ";
-    const string Unsaved = "Unsaved changes|Non enregistré|تغييرات غير محفوظة";
-    const string Failed = "Save failed · retry|Échec · réessayer|تعذر الحفظ · أعد المحاولة";
-    const string AddChapter = "Add chapter|Ajouter un chapitre|إضافة فصل";
-    const string AddSection = "Add section|Ajouter une section|إضافة قسم";
-    const string Chapter = "Chapter|Chapitre|فصل";
+    const string Saved = UiSaved;
+    const string Unsaved = UiUnsavedChanges;
+    const string Failed = UiSaveFailedRetry;
+    const string AddChapter = UiAddChapter;
+    const string AddSection = UiAddSection;
+    const string Chapter = UiChapter;
     string TextContent() => writer == null ? "" : new TextRange(writer.Document.ContentStart, writer.Document.ContentEnd).Text;
     void CountWords()
     {
-        if (words != null) words.Text = L("Words|Mots|الكلمات") + "  " + TextContent().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        if (words != null) words.Text = L(UiWords) + "  " + TextContent().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
     }
     void Changed()
     {
@@ -44,7 +44,7 @@ public sealed partial class Shell
         autosave.Stop();
         try
         {
-            savedState!.Text = L("Saving…|Enregistrement…|جار الحفظ…");
+            savedState!.Text = L(UiSaving);
             session.Persist(session.Book.Change(document.Id), () => DocumentSurface.Capture(writer, document));
             savedState.Text = L(Saved); CountWords(); return true;
         }
@@ -61,53 +61,69 @@ public sealed partial class Shell
         if (document != null && writer != null) positions[document.Id] = writer.Document.ContentStart.GetOffsetToPosition(writer.CaretPosition);
         var next = change(session.Book);
         if (next.Current is Guid id && next.Current != session.Book.Current && data.Content(id) is Document target)
-            _ = DocumentSurface.Load(target);
+            _ = DocumentSurface.Load(target, RenderObject);
         session.Persist(next, () => throw new InvalidOperationException());
         if (redraw) Render();
     }
+    readonly HashSet<Guid> folded = [];
+    double treeOffset;
     UIElement Tree(Outline book)
     {
-        var parents = book.Items.Select(x => x.Parent).ToHashSet();
-        var tree = new TreeView { Background = Brushes.Transparent, BorderThickness = new(0), Foreground = B("Ink") };
-        Dictionary<Guid, TreeViewItem> nodes = [];
-        foreach (var (item, _) in book.Ordered())
+        var rows = Stack();
+        var scroll = Scroll(rows);
+        scroll.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = FindResource("Slim");
+        scroll.Loaded += (_, _) => scroll.ScrollToVerticalOffset(treeOffset);
+        scroll.ScrollChanged += (_, e) => { if (scroll.IsLoaded) treeOffset = e.VerticalOffset; };
+        var children = book.Items.ToLookup(p => p.Parent);
+        var ends = children.Select(g => g.Last().Id).ToHashSet();
+        int hiddenBelow = int.MaxValue;
+        foreach (var (item, depth) in book.Ordered())
         {
-            var id = item.Id;
-            string marker = item.Status switch { Completion.Done => "✓  ", Completion.Started => "◐  ", _ => "○  " };
-            var actions = new List<(string, Action)>{
-                (Rename,()=>AskName(Rename,item.Title,s=>Switch(o=>o.Change(id,title:s),false))),
-                ("↑  Move up|↑  Monter|↑  أعلى",()=>Switch(o=>o.Change(id,move:-1))),
-                ("↓  Move down|↓  Descendre|↓  أسفل",()=>Switch(o=>o.Change(id,move:1))),
-                (Pending,()=>Switch(o=>o.Change(id,state:Completion.Pending))),
-                (Started,()=>Switch(o=>o.Change(id,state:Completion.Started))),
-                (Complete,()=>Switch(o=>o.Change(id,state:Completion.Done))),
-                (DeleteLabel,()=>{
-                    if(Confirm("Delete this element, its text and all nested sections?|Supprimer cet élément, son texte et toutes ses sous-sections ?|حذف العنصر ونصه وكل الأقسام الفرعية؟"))Switch(o=>o.Without(id));
-                })};
-            if (item.Type is SectionType.Chapter or SectionType.Section)
+            if (depth > hiddenBelow) continue;
+            var id = item.Id; var parent = children.Contains(id);
+            bool expanded = !folded.Contains(id);
+            hiddenBelow = parent && !expanded ? depth : int.MaxValue;
+            var peers = children[item.Parent];
+            bool container = item.Type is SectionType.Chapter or SectionType.Section;
+            string child = item.Type == SectionType.Section ? ChildLabel : AddSection;
+            void Toggle() { if (!SaveSection()) return; if (!folded.Add(id)) folded.Remove(id); Render(); }
+            void InsertChild() => AskName(child, "", title => { folded.Remove(id); Switch(o => o.Insert(title, SectionType.Section, id), false); });
+            var more = Options(MoreLabel, "\uE712", false,
+                new(Rename, "\uE70F", () => AskName(Rename, item.Title, title => Switch(o => o.Change(id, title: title), false))),
+                new(child, "\uE8A5", container ? InsertChild : null),
+                new(expanded ? CollapseLabel : ExpandLabel, expanded ? "\uE70E" : "\uE70D", parent ? Toggle : null),
+                new(UpLabel, "\uE74A", peers.First().Id == id ? null : () => Switch(o => o.Change(id, move: -1)), true),
+                new(DownLabel, "\uE74B", ends.Contains(id) ? null : () => Switch(o => o.Change(id, move: 1))),
+                new(Pending, "\uEA3A", () => Switch(o => o.Change(id, state: Completion.Pending)), true, "Muted"),
+                new(Started, "\uE823", () => Switch(o => o.Change(id, state: Completion.Started)), false, "Amber"),
+                new(Complete, "\uE73E", () => Switch(o => o.Change(id, state: Completion.Done)), false, "Positive"),
+                new(DeleteLabel, "\uE74D", () => { if (Confirm(DeleteTree)) Switch(o => o.Without(id)); }, true, "Danger"));
+            more.Tag = id;
+            var row = new Grid { Height = 37, Background = B(id == book.Current ? "Selected" : "Surface"), ContextMenu = more.ContextMenu };
+            foreach (double n in new[] { 25d, 24, 0, 24, 36 }) row.ColumnDefinitions.Add(new() { Width = n == 0 ? new(1, GridUnitType.Star) : new(n) });
+            row.ColumnDefinitions[0].Width = new GridLength(25 + Math.Min(72, depth * 13));
+            void Put(UIElement control, int column) { Grid.SetColumn(control, column); row.Children.Add(control); }
+            if (parent)
             {
-                string addLabel = item.Type == SectionType.Chapter ? AddSection : "Add subsection|Ajouter une sous-section|إضافة قسم فرعي";
-                actions.Insert(0, (addLabel, () => AskName(addLabel, "", s => Switch(o => o.Insert(s, SectionType.Section, id), false))));
+                var expand = Tool(expanded ? CollapseLabel : ExpandLabel, expanded ? "\uE70D" : vm.Rtl ? "\uE76B" : "\uE76C", Toggle);
+                expand.Width = 24; expand.Padding = new(0); expand.HorizontalAlignment = HorizontalAlignment.Right; Put(expand, 0);
             }
-            var button = Btn(item.Title, () => Switch(o => o with { Current = id }));
-            button.Content = TLiteral(marker + item.Title); button.Padding = new(2); button.Background = id == book.Current ? B("Selected") : Brushes.Transparent;
-            var more = More(actions.ToArray());
-            var node = new TreeViewItem { IsExpanded = true, Header = Row(button, more), ContextMenu = more.ContextMenu };
-            if (parents.Contains(id))
-            {
-                var expand = new MenuItem { Header = L("Expand|Développer|توسيع") };
-                expand.Click += (_, _) => node.IsExpanded = true;
-                var collapse = new MenuItem { Header = L("Collapse|Réduire|طي") };
-                collapse.Click += (_, _) => node.IsExpanded = false;
-                node.ContextMenu.Items.Add(expand); node.ContextMenu.Items.Add(collapse);
-            }
-            nodes[id] = node;
-            if (item.Parent is Guid parent) nodes[parent].Items.Add(node); else tree.Items.Add(node);
+            int role = Array.FindIndex(InitialTitles, t => t.Split('|').Contains(item.Title));
+            string[] glyphs = ["\uE8A5", "\uEB52", "\uE73E", "\uE8D2", "\uE8FD", "\uEB9F", "\uE80A", "\uE8D2", "\uE82D", "\uE8A5", "\uE8A5", "\uE73E", "\uE897", "\uE82D", "\uE723"];
+            Put(CommandGlyph(parent ? "\uE8B7" : item.Type == SectionType.Section ? "\uE8A5" : role < 0 ? "\uE8A5" : glyphs[role], "Sky"), 1);
+            var open = Btn(OpenLabel, () => Switch(o => o with { Current = id }));
+            open.Padding = new(2); open.Background = Brushes.Transparent; open.ToolTip = item.Title; open.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            open.Content = new TextBlock { Text = item.Title, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+            Put(open, 2);
+            var status = item.Status switch { Completion.Done => CommandGlyph("\uE73E", "Positive"), Completion.Started => CommandGlyph("\uE823", "Amber"), _ => CommandGlyph("\uEA3A", "Muted") };
+            status.ToolTip = L(item.Status switch { Completion.Done => Complete, Completion.Started => Started, _ => Pending }); Put(status, 3); Put(more, 4);
+            row.MouseEnter += (_, _) => row.Background = B(id == book.Current ? "Selected" : "Tile");
+            row.MouseLeave += (_, _) => row.Background = B(id == book.Current ? "Selected" : "Surface");
+            rows.Children.Add(row);
         }
-        var add = More((AddChapter, () => AskName(AddChapter, "", s => Switch(o => o.Insert(s, SectionType.Chapter), false))),
-            ("Add element|Ajouter un élément|إضافة عنصر", () => AskName(TitleField, "", s => Switch(o => o.Insert(s, SectionType.Front), false))));
-        add.Content = "+";
-        return Frame(tree, Frame(H(Structure), right: Row(add, IconButton("\uE711", Cancel, () => { if (SaveSection()) { structureOpen = false; Render(); } }))));
+        var add = Options(AddLabel, "\uE710", false, new(AddChapter, "\uE8B7", () => AskName(AddChapter, "", title => Switch(o => o.Insert(title, SectionType.Chapter), false))),
+            new(AddLabel, "\uE8A5", () => AskName(TitleField, "", title => Switch(o => o.Insert(title, SectionType.Front), false))));
+        return Frame(scroll, Frame(H(Structure), right: Row(add, Tool(CloseLabel, "\uE711", () => { if (SaveSection()) { structureOpen = false; Render(); } }))));
     }
     UIElement Editor(bool compare)
     {
@@ -121,7 +137,7 @@ public sealed partial class Shell
         if (compare)
         {
             var id = new Guid(Convert.FromHexString(vm.Current!.Hash[..32]));
-            var draft = data.Book(id) ?? Outline.Create(id, [L("Draft|Brouillon|مسودة")]);
+            var draft = data.Book(id) ?? Outline.Create(id, [L(UiDraft)]);
             if (data.Book(id) == null) data.SaveBook(draft);
             session = new(data, draft);
         }
@@ -139,12 +155,25 @@ public sealed partial class Shell
             if (compare) FileOperation(); else vm.Navigate(Screen.Projects);
         });
         var left = Row(back, toggle);
-        if (compare) left.Children.Add(Btn("Original|Original|الأصل", () => { if (SaveSection()) { originalOpen = !originalOpen; Render(); } }));
+        if (compare) left.Children.Add(Btn(UiOriginal, () => { if (SaveSection()) { originalOpen = !originalOpen; Render(); } }));
         var header = Frame(T(title + "   /   " + part?.Title, 14, "Ink", true), left: left, right: Row(savedState, Btn(Save, () => SaveSection(), true)));
         if (part == null) return Frame(Tree(book), header);
-        document = data.Content(part.Id) ?? new(part.Id, new(), [], !compare && vm.Active!.Language.StartsWith("ar") ? Direction.Rtl : Direction.Ltr);
-        var editor = writer = DocumentSurface.Load(document);
+        document = data.Content(part.Id) ?? new(part.Id, new(), [], !compare && ArabicDocument(vm.Active!.Language) ? Direction.Rtl : Direction.Ltr);
+        activeObject = null;
+        var editor = writer = DocumentSurface.Load(document, RenderObject);
         if (positions.TryGetValue(part.Id, out int offset) && editor.Document.ContentStart.GetPositionAtOffset(offset) is TextPointer point) editor.CaretPosition = point;
+        editor.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            activeObject = null;
+            for (var obj = e.OriginalSource as DependencyObject; obj is Visual; obj = VisualTreeHelper.GetParent(obj))
+            {
+                if (obj is FrameworkElement { Tag: Element } visual && LogicalTreeHelper.GetParent(visual) is InlineUIContainer container)
+                {
+                    activeObject = container; editor.Selection.Select(container.ElementStart, container.ElementEnd);
+                    e.Handled = true; if (e.ClickCount == 2) Guard(EditInline); return;
+                }
+            }
+        };
         editor.TextChanged += (_, _) => { if (editor == writer) Changed(); }; CountWords();
         autosave.Tick -= Auto; autosave.Tick += Auto;
         paper = new Border
@@ -162,28 +191,34 @@ public sealed partial class Shell
         var percent = Hint($"{scale:P0}");
         var slider = new Slider { Minimum = .35, Maximum = 1.8, Value = scale, Width = 120, VerticalAlignment = VerticalAlignment.Center };
         slider.ValueChanged += (_, _) => { scale = slider.Value; percent.Text = $"{scale:P0}"; paper.LayoutTransform = new ScaleTransform(scale, scale); };
-        var footer = Frame(Row(Hint(part.Title), words), right: Row(Hint("Autosave|Sauvegarde auto|حفظ تلقائي"), slider, percent));
+        var footer = Frame(Row(Hint(part.Title), words), right: Row(Hint(UiAutosave), slider, percent));
         UIElement body = scroll; UIElement side;
         if (compare)
         {
-            var current = vm.Current!; var thumbs = Stack(H("Pages|Pages|الصفحات"));
+            var current = vm.Current!; var thumbs = Stack(H(UiPages));
             var sources = vm.Sources;
             side = Scroll(Stack(Pick(sources.Select(x => x.Title), sources.FindIndex(x => x.Hash == current.Hash), i => { if (SaveSection()) { vm.Current = sources[i]; Render(); } }),
-                thumbs, Hint("Extraction unavailable|Extraction indisponible|الاستخراج غير متاح")));
+                thumbs, Hint(UiExtractionUnavailable)));
             if (originalOpen)
             {
                 var original = new ContentControl { Content = Btn(OpenLabel, () => FileOperation(current)) };
-                body = Columns(2, Card(Frame(original, H("Original|Original|الأصل"))), Frame(scroll, Hint("Separate draft|Brouillon indépendant|مسودة منفصلة")));
+                body = Columns(2, Card(Frame(original, H(UiOriginal))), Frame(scroll, Hint(UiSeparateDraft)));
                 Preview(current, original, thumbs);
             }
         }
         else side = Tree(book);
         return Frame(Drawer(side, body, structureOpen, 312), Stack(Card(header, 3), Ribbon()), footer);
     }
+    static bool ArabicDocument(string code) => code.Trim().ToLowerInvariant() is "ar" or "arabic" or "العربية" or "عربي" || code.StartsWith("ar-", StringComparison.OrdinalIgnoreCase);
     void LayoutSheet()
     {
         var g = document!.Page;
         paper.Width = g.WidthMm * 3.78; paper.MinHeight = g.HeightMm * 3.78; paper.Padding = new(g.MarginMm * 3.78);
+        foreach (var image in Controls<Image>(writer!))
+        {
+            var value = image.Tag as Element ?? (image.Parent as FrameworkElement)?.Tag as Element;
+            if (value?.Kind == Kind.Image) image.Width = Math.Min(AvailableWidth, value.Width ?? 250);
+        }
         writer!.MinHeight = paper.MinHeight - 2 * g.MarginMm * 3.78;
     }
 }

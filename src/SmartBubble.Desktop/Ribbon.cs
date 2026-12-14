@@ -26,19 +26,20 @@ public sealed partial class Shell
             }
             box.CaretPosition = box.Document.ContentStart;
         }
-        Modal(Search, Stack(Field(Search, find), Field("Replace|Remplacer|استبدال", replacement)), Row(Btn(Search, Next), Btn("Replace|Remplacer|استبدال", () =>
+        Modal(Search, Stack(Field(Search, find), Field(ReplaceLabel, replacement)), Row(Btn(Search, Next), Btn(ReplaceLabel, () =>
         {
             if (find.Text != "" && box.Selection.Text.Equals(find.Text, StringComparison.CurrentCultureIgnoreCase)) box.Selection.Text = replacement.Text;
             Next();
         })));
     }
-    static readonly string[] AssistLabels = ["Improve|Améliorer|تحسين", "Rewrite|Réécrire|صياغة", "Expand|Développer|توسيع", Summary, "Correct grammar|Corriger|تصحيح", "Translate|Traduire|ترجمة", "Explain|Expliquer|شرح"];
+    static readonly string[] AssistLabels = [UiImprove, UiRewrite, ExpandLabel, Summary, UiCorrectGrammar, UiTranslate, UiExplain];
     async void Assist(string action)
     {
         if (writer == null || operation != null || document == null || session == null) return;
         var box = writer; var range = new TextRange(box.Selection.Start, box.Selection.End);
+        if (!DocumentSurface.PlainRange(range)) { MessageBox.Show(this, L(SelectPlain)); return; }
         var original = range.Text;
-        if (string.IsNullOrWhiteSpace(original) || original.Length > 10000) { MessageBox.Show(this, L("Select 1–10,000 characters.|Sélectionnez 1 à 10 000 caractères.|حدد من 1 إلى 10000 حرف.")); return; }
+        if (string.IsNullOrWhiteSpace(original) || original.Length > 10000) { MessageBox.Show(this, L(UiSelect110000Characters)); return; }
         if (!SaveSection()) return;
         var part = session.Book.Items.Single(p => p.Id == document.Id);
         var project = draftMode ? null : vm.Active;
@@ -52,9 +53,9 @@ public sealed partial class Shell
             var result = await research.Revise(project, part.Title, L(action), original, vm.Options, Consent, token);
             if (closing || dialog != pending) return;
             if (token.IsCancellationRequested) { Dismiss(); return; }
-            if (result.Error != Fault.None) { Dismiss(); MessageBox.Show(this, result.Error.ToString()); return; }
-            Modal(action, Stack(H(part.Title), Hint("Before|Avant|قبل"), TLiteral(original), Hint("Proposed text|Proposition|النص المقترح"), TLiteral(result.Text)),
-                Row(Btn("Reject|Refuser|رفض", Dismiss), Btn("Replace selection|Remplacer|استبدال", () =>
+            if (result.Error != Fault.None) { Dismiss(); MessageBox.Show(this, L(ReviewFailure)); return; }
+            Modal(action, Stack(H(part.Title), Hint(UiBefore), TLiteral(original), Hint(UiProposedText), TLiteral(result.Text)),
+                Row(Btn(UiReject, Dismiss), Btn(UiReplaceSelection, () =>
                 {
                     if (writer == box && range.Text == original) { box.BeginChange(); try { range.Text = result.Text; } finally { box.EndChange(); } Dismiss(); box.Focus(); }
                 }, true)));
@@ -72,40 +73,54 @@ public sealed partial class Shell
         void Paragraphs(Action<Paragraph> format)
         {
             box.BeginChange();
-            try { foreach (var p in box.Document.Blocks.OfType<Paragraph>().Where(p => p.ContentEnd.CompareTo(box.Selection.Start) >= 0 && p.ContentStart.CompareTo(box.Selection.End) <= 0)) format(p); }
+            try { foreach (var p in (DocumentSurface.ActiveCell(box)?.Blocks ?? box.Document.Blocks).OfType<Paragraph>().Where(p => p.ContentEnd.CompareTo(box.Selection.Start) >= 0 && p.ContentStart.CompareTo(box.Selection.End) <= 0)) format(p); }
             finally { box.EndChange(); }
             box.Focus();
         }
-        Button Cmd(string label, RoutedCommand command) => Btn(label, () => { box.Focus(); if (command.CanExecute(null, box)) command.Execute(null, box); });
+
         void Add(params UIElement[] buttons) { foreach (var b in buttons) commands.Children.Add(b); }
-        void Unavailable(params string[] labels) { foreach (string label in labels) Add(Btn(label)); }
-        void Size(int delta)
+        void Divide() => Add(new Border { Width = 1, Height = 22, Margin = new(5), Background = B("Line") });
+        void Cmd(string name, string icon, RoutedCommand command) => Add(Tool(name, icon, () => { box.Focus(); if (command.CanExecute(null, box)) command.Execute(null, box); }));
+        void Size(int delta) => Apply(TextElement.FontSizeProperty, Math.Clamp((selection.GetPropertyValue(TextElement.FontSizeProperty) is double size ? size : 16) + delta, 8, 96));
+        void Space()
         {
-            var size = selection.GetPropertyValue(TextElement.FontSizeProperty) is double d ? d : 16; Apply(TextElement.FontSizeProperty, Math.Clamp(size + delta, 8, 96));
+            Add(Options(SpaceLabel, "\uE8E9", false, new[] { 22, 30, 38 }.Select(n => new Option(n.ToString(), "\uE8E9", () => Paragraphs(p => p.LineHeight = n))).ToArray()),
+                Options(ParaLabel, "¶", false, new[] { 0, 8, 16 }.Select(n => new Option(n.ToString(), "¶", () => Paragraphs(p => p.Margin = new(double.IsFinite(p.Margin.Left) ? p.Margin.Left : 0, 0, 0, n)))).ToArray()));
+            foreach (int n in new[] { -20, 20 }) Add(Tool(n < 0 ? OutdentLabel : IndentLabel, n < 0 ? "←" : "→", () => Paragraphs(p => p.Margin = new(Math.Clamp((double.IsFinite(p.Margin.Left) ? p.Margin.Left : 0) + n, 0, 260), 0, 0, (double.IsFinite(p.Margin.Bottom) ? p.Margin.Bottom : 8)))));
+
         }
+        void Page(double width, double height, double margin) { document = document! with { Page = new(width, height, margin) }; LayoutSheet(); Changed(); }
         void ContentFor(int index)
         {
             commands.Children.Clear();
             switch (index)
             {
                 case 0:
+                    Cmd(UndoLabel, "\uE7A7", ApplicationCommands.Undo); Cmd(RedoLabel, "\uE7A6", ApplicationCommands.Redo);
+                    Add(Options(CopyLabel, "\uE77F", false, new(CutLabel, "\uE8C6", box.Cut), new(CopyLabel, "\uE8C8", box.Copy), new(PasteLabel2, "\uE77F", box.Paste), new(PasteText, "\uE8C9", () => { if (Clipboard.ContainsText()) box.Selection.Text = Clipboard.GetText(); }), new(SelectAllLabel, "\uE8B3", box.SelectAll)));
+                    Divide();
                     string[] fonts = ["Times New Roman", "Arial", "Calibri", "Cambria", "Segoe UI", "Traditional Arabic"];
                     string[] sizes = ["9", "10", "11", "12", "14", "16", "18", "20", "24", "28", "32", "36"];
-                    var clipboard = More(("Cut|Couper|قص", box.Cut), ("Copy|Copier|نسخ", box.Copy), ("Paste text|Coller le texte|لصق النص", box.Paste), ("Select all|Tout sélectionner|تحديد الكل", box.SelectAll));
-                    clipboard.Content = Glyph("\uE77F");
-                    Add(clipboard, Cmd("↶", ApplicationCommands.Undo), Cmd("↷", ApplicationCommands.Redo),
-                        Pick(fonts, 0, i => Apply(TextElement.FontFamilyProperty, new FontFamily(fonts[i]))),
-                        Pick(sizes, 3, i => Apply(TextElement.FontSizeProperty, int.Parse(sizes[i]) * 4d / 3)),
-                        Btn("A+", () => Size(2)), Btn("A−", () => Size(-2)), Cmd("B", EditingCommands.ToggleBold), Cmd("I", EditingCommands.ToggleItalic), Cmd("U", EditingCommands.ToggleUnderline));
-                    var extra = More(("Strikethrough|Barrer|يتوسطه خط", () => Apply(Inline.TextDecorationsProperty, TextDecorations.Strikethrough)),
-                        ("x²", () => Apply(Inline.BaselineAlignmentProperty, BaselineAlignment.Superscript)), ("x₂", () => Apply(Inline.BaselineAlignmentProperty, BaselineAlignment.Subscript)),
-                        ("Clear formatting|Effacer le style|مسح التنسيق", () => box.Selection.ClearAllProperties()),
-                        ("Highlight|Surligner|تمييز", () => Apply(TextElement.BackgroundProperty, Brushes.Yellow)), ("Blue|Bleu|أزرق", () => Apply(TextElement.ForegroundProperty, Brushes.DarkBlue)), ("Black|Noir|أسود", () => Apply(TextElement.ForegroundProperty, Brushes.Black)));
-                    extra.Content = "Aa ▾"; Add(extra);
-                    foreach (var (align, glyph) in new[] { (TextAlignment.Left, "\uE8E4"), (TextAlignment.Center, "\uE8E3"), (TextAlignment.Right, "\uE8E2"), (TextAlignment.Justify, "\uE8E9") })
-                        Add(IconButton(glyph, align.ToString(), () => Paragraphs(p => p.TextAlignment = align)));
-                    string[] styles = ["Normal|Normal|عادي", TitleField, "Subtitle|Sous-titre|عنوان فرعي", "Heading 1|Titre 1|عنوان 1", "Heading 2|Titre 2|عنوان 2", "Heading 3|Titre 3|عنوان 3", "Heading 4|Titre 4|عنوان 4", "Caption|Légende|تسمية", "Quote|Citation|اقتباس"];
-                    Add(Pick(styles.Select(L).Prepend(L("Styles|Styles|أنماط")), 0, i => Paragraphs(p =>
+                    var size = Pick(sizes, 3, i => Apply(TextElement.FontSizeProperty, int.Parse(sizes[i]) * 4d / 3)); size.MinWidth = 54;
+                    Add(Pick(fonts, 0, i => Apply(TextElement.FontFamilyProperty, new FontFamily(fonts[i]))), size);
+                    Cmd(BoldLabel, "\uE8DD", EditingCommands.ToggleBold);
+                    Cmd(ItalicLabel, "\uE8DB", EditingCommands.ToggleItalic);
+                    Cmd(UnderLabel, "\uE8DC", EditingCommands.ToggleUnderline);
+                    Add(Options(ColorLabel, "\uE8D2", false,
+                        new(Larger, "A+", () => Size(2)), new(Smaller, "A−", () => Size(-2)),
+                        new(StrikeLabel, "S̶", () => Apply(Inline.TextDecorationsProperty, TextDecorations.Strikethrough)),
+                        new(SuperLabel, "x²", () => Apply(Inline.BaselineAlignmentProperty, BaselineAlignment.Superscript)),
+                        new(SubLabel, "x₂", () => Apply(Inline.BaselineAlignmentProperty, BaselineAlignment.Subscript)),
+                        new(ClearLabel, "\uE894", () => selection.ClearAllProperties(), true),
+                        new(HighlightLabel, "\uE7E6", () => Apply(TextElement.BackgroundProperty, Brushes.Yellow)),
+                        new(BlueInk, "\uE790", () => Apply(TextElement.ForegroundProperty, Brushes.DarkBlue)), new(BlackInk, "\uE790", () => Apply(TextElement.ForegroundProperty, Brushes.Black))));
+                    Divide();
+                    foreach (var (align, name, glyph) in new[] { (TextAlignment.Left, LeftLabel, "\uE8E4"), (TextAlignment.Center, CenterLabel, "\uE8E3"), (TextAlignment.Right, RightLabel, "\uE8E2"), (TextAlignment.Justify, JustifyLabel, "☰") })
+                        Add(Tool(name, glyph, () => Paragraphs(p => p.TextAlignment = align)));
+                    Add(Tool(GoRtl, "⇤", () => Paragraphs(p => p.FlowDirection = FlowDirection.RightToLeft)), Tool(GoLtr, "⇥", () => Paragraphs(p => p.FlowDirection = FlowDirection.LeftToRight)));
+                    Divide();
+                    string[] styles = [UiNormal, TitleField, UiSubtitle, UiHeading1, UiHeading2, UiHeading3, UiHeading4, UiCaption, UiQuote];
+                    Add(Pick(styles.Select(L).Prepend(L(StylesLabel)), 0, i => Paragraphs(p =>
                     {
                         if (i == 0) return;
                         int index = i - 1;
@@ -113,42 +128,72 @@ public sealed partial class Shell
                         p.SetValue(DocumentSurface.HeadingProperty, index is >= 3 and <= 6 ? index - 2 : 0);
                         p.FontSize = new double[] { 16, 32, 24, 26, 23, 20, 18, 14, 16 }[index]; p.FontWeight = index is 1 or 3 or 4 or 5 or 6 ? FontWeights.Bold : FontWeights.Normal;
                         p.FontStyle = index == 8 ? FontStyles.Italic : FontStyles.Normal;
-                    })), Btn("RTL", () => Paragraphs(p => p.FlowDirection = FlowDirection.RightToLeft)), Btn("LTR", () => Paragraphs(p => p.FlowDirection = FlowDirection.LeftToRight)), IconButton("\uE721", Search, FindText));
-                    Unavailable("•  List|•  Liste|• قائمة", "1.  2.", "1.1");
-                    break;
+                    })));
+                    Cmd(BulletLabel, "\uE8FD", EditingCommands.ToggleBullets);
+                    Cmd(NumList, "\uE8B3", EditingCommands.ToggleNumbering);
+                    Add(Tool(MultiList, "\uE8FD", null)); Space(); Divide();
+                    Add(Tool(Search, "\uE721", FindText), Tool(ReplaceLabel, "\uE8AB", FindText)); break;
                 case 1:
-                    Add(Btn("Ω", () => AskName("Symbol|Symbole|رمز", "", s => box.Selection.Text = s)));
-                    Unavailable("Table|Tableau|جدول", "Image|Image|صورة", "Equation|Équation|معادلة", "Link|Lien|رابط", "Caption|Légende|تسمية", "Footnote|Note de bas de page|حاشية", "Page break|Saut de page|فاصل صفحة", "Section break|Saut de section|فاصل مقطع", "Header|En-tête|رأس", "Footer|Pied de page|تذييل", "Page №");
+                    string[] icons = ["\uE80A", "\uEB9F", "∑", "Ω", "\uE71B", "\uE8D2", "x¹", "\uE7C3", "\uE8B3", "\uE8A5", "\uE8A5", "#"];
+                    foreach (var (i, name) in InsertLabels.Index())
+                    {
+                        if (i is 5 or 7 or 9) Divide();
+                        Add(Tool(name, icons[i], () => InsertCommand(i), i < 7));
+                    }
+                    Divide();
+                    Add(Tool(EditObject, "\uE70F", EditInline, true));
+                    void TableAction(string op)
+                    {
+                        if (op.EndsWith('-') || op == "delete") if (!Confirm(ConfirmRemoval)) return;
+                        if (!DocumentSurface.ChangeTable(box, op)) MessageBox.Show(this, L(TableTip)); else { Changed(); box.Focus(); }
+                    }
+                    Add(Options(TableTools, "\uE8FD", false, new(RowPlus, "\uE710", () => TableAction("row+")), new(ColPlus, "\uE710", () => TableAction("col+")), new(RowMinus, "\uE738", () => TableAction("row-"), true), new(ColMinus, "\uE738", () => TableAction("col-")), new(TableDelete, "\uE74D", () => TableAction("delete"), true, "Danger")));
                     break;
+
                 case 2:
-                    void Page(double width, double height, double margin) { document = document! with { Page = new(width, height, margin) }; LayoutSheet(); Changed(); }
-                    Add(Btn("A4", () => Page(210, 297, 25)), Btn("Letter", () => Page(216, 279, 25)), Btn("↻  90°", () => Page(document!.Page.HeightMm, document.Page.WidthMm, document.Page.MarginMm)));
-                    foreach (int n in new[] { 15, 25, 30 }) Add(Btn(n + " mm", () => Page(document!.Page.WidthMm, document.Page.HeightMm, n)));
-                    foreach (int n in new[] { 22, 30, 38 }) Add(Btn("↕ " + n, () => Paragraphs(p => p.LineHeight = n)));
-                    foreach (int n in new[] { 0, 8, 16 }) Add(Btn("¶ " + n, () => Paragraphs(p => p.Margin = new(p.Margin.Left, 0, 0, n))));
-                    foreach (int n in new[] { -20, 20 }) Add(Btn(n < 0 ? "←" : "→", () => Paragraphs(p => p.Margin = new(Math.Clamp(p.Margin.Left + n, 0, 260), 0, 0, p.Margin.Bottom))));
-                    break;
+                    Add(Options(PaperLabel, "\uE8A5", true, new("A4", "\uE8A5", () => Page(210, 297, 25)), new("Letter", "\uE8A5", () => Page(216, 279, 25))),
+                        Options(MarginLabel, "\uE739", true, new[] { 15, 25, 30 }.Select(n => new Option(n + " mm", "\uE739", () => Page(document!.Page.WidthMm, document.Page.HeightMm, n))).ToArray()),
+                        Tool(OrientationLabel, "\uE7AD", () => Page(document!.Page.HeightMm, document.Page.WidthMm, document.Page.MarginMm), true),
+                        Tool(PageLabel, "\uE713", PageDialog, true)); Divide(); Space(); break;
                 case 3:
-                    Unavailable("Citation|Citation|استشهاد", "Manage references|Gérer les références|إدارة المراجع", InitialTitles[13], "Footnotes|Notes|حواشٍ", InitialTitles[4], InitialTitles[5], InitialTitles[6], "Cross-reference|Renvoi|إحالة"); break;
+                    foreach (var (name, icon) in new[] { (CitationLabel, "״"), (InitialTitles[13], "\uE82D"), (InitialTitles[4], "\uE8FD"), (InitialTitles[5], "\uEB9F"), (InitialTitles[6], "\uE80A"), (CrossLabel, "\uE71B") }) Add(Tool(name, icon, null, true));
+                    break;
                 case 4:
-                    Add(Btn(Search, FindText), Btn("Words|Mots|الكلمات", CountWords));
-                    foreach (var action in AssistLabels) Add(Btn(action, () => Assist(action)));
-                    Unavailable("Spelling|Orthographe|الإملاء"); break;
-                case 5: Unavailable("DOCX", "PDF", "Current section|Section actuelle|القسم الحالي", "Complete thesis|Thèse complète|الرسالة كاملة"); break;
+                    Add(Tool(Search, "\uE721", FindText, true), Tool(ReplaceLabel, "\uE8AB", FindText, true), Tool(CountLabel, "#", CountWords, true), Tool(SpellLabel, "\uE73E", null, true));
+                    Divide(); Add(Tool(AcademicReview, "\uE8A1", null, true));
+                    foreach (var (i, action) in AssistLabels.Index()) Add(Tool(action, AssistIcon(i), () => Assist(action), true)); break;
+                case 5:
+                    Add(Tool("PDF", "\uEA90", null, true), Tool("DOCX", "\uE8A5", null, true)); Divide(); Add(Tool(CurrentLabel, "\uE8A5", null, true), Tool(EntireLabel, "\uE82D", null, true)); break;
             }
         }
-        var menu = new ContextMenu();
-        foreach (string label in AssistLabels) { var item = new MenuItem { Header = L(label) }; item.Click += (_, _) => Assist(label); menu.Items.Add(item); }
-        box.ContextMenu = menu;
-        string[] labels = ["Home|Accueil|الرئيسية", "Insert|Insertion|إدراج", "Layout|Disposition|تخطيط", "References|Références|المراجع", "Review|Révision|مراجعة", "Export|Exporter|تصدير"];
+        string AssistIcon(int i) => new[] { "\uE70F", "\uE8AB", "\uE710", "\uE8FD", "\uE73E", "\uE774", "\uE897" }[i];
+        box.ContextMenu = Options(EditObject, "\uE70F", false, new[] { new Option(EditObject, "\uE70F", EditInline) }.Concat(AssistLabels.Select((label, i) => new Option(label, AssistIcon(i), () => Assist(label), i == 0))).ToArray()).ContextMenu;
+        string[] labels = [HomeTab, InsertTab, LayoutTab, Refs, ReviewTab, ExportTab];
+        string[] glyphs = ["\uE80F", "\uE710", "\uE8A5", "\uE82D", "\uE8A1", "\uEDE1"];
         void Select(int index)
         {
-            ribbonTab = index; ContentFor(index); commands.Visibility = ribbonHidden ? Visibility.Collapsed : Visibility.Visible;
-            foreach (var (i, b) in tabs.Children.OfType<Button>().Index()) b.Foreground = B(i == index ? "Sky" : "Ink");
+            ribbonTab = index; ContentFor(index); Highlight(); commands.Visibility = ribbonHidden ? Visibility.Collapsed : Visibility.Visible;
+            foreach (var (i, b) in tabs.Children.OfType<Button>().Index()) b.Background = i == index ? B("Selected") : Brushes.Transparent;
         }
-        foreach (var (i, label) in labels.Index()) tabs.Children.Add(Btn(label, () => { ribbonHidden = false; Select(i); }));
+        foreach (var (i, label) in labels.Index()) tabs.Children.Add(Tool(label, glyphs[i], () => { ribbonHidden = false; Select(i); }, true));
+        void Highlight()
+        {
+            foreach (var b in commands.Children.OfType<Button>())
+            {
+                bool on = b.Tag switch
+                {
+                    BoldLabel => Equals(selection.GetPropertyValue(TextElement.FontWeightProperty), FontWeights.Bold),
+                    ItalicLabel => Equals(selection.GetPropertyValue(TextElement.FontStyleProperty), FontStyles.Italic),
+                    UnderLabel => selection.GetPropertyValue(Inline.TextDecorationsProperty) is TextDecorationCollection lines && lines.Any(x => x.Location == TextDecorationLocation.Underline),
+                    _ => false
+                };
+                b.Background = on ? B("Selected") : Brushes.Transparent;
+            }
+        }
+        box.SelectionChanged += (_, _) => Highlight();
         Select(ribbonTab);
         var strip = new ScrollViewer { Content = commands, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        return Stack(Frame(tabs, right: Btn("⌃", () => { ribbonHidden = !ribbonHidden; Select(ribbonTab); })), strip);
+        strip.PreviewMouseWheel += (_, e) => { strip.ScrollToHorizontalOffset(strip.HorizontalOffset - e.Delta); e.Handled = true; };
+        return Stack(Frame(tabs, right: Tool(ToggleRibbon, "\uE70E", () => { ribbonHidden = !ribbonHidden; Select(ribbonTab); })), strip);
     }
 }

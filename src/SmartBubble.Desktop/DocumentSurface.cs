@@ -7,9 +7,17 @@ using Typography = SmartBubble.Domain.Typography;
 
 namespace SmartBubble.Desktop;
 
-internal static class DocumentSurface
+internal static partial class DocumentSurface
 {
+    internal static bool ValidLink(string url) => Uri.TryCreate(url, UriKind.Absolute, out var value) && value.Scheme is "http" or "https" && value.UserInfo == "" && value.Host != "" && !url.Any(char.IsControl);
     static Brush BrushOf(string? value, Brush fallback) => value == null ? fallback : (Brush)new BrushConverter().ConvertFromString(value)!;
+    internal static bool PlainRange(TextRange range)
+    {
+        for (var p = range.Start; p != null && p.CompareTo(range.End) < 0; p = p.GetNextContextPosition(LogicalDirection.Forward))
+            if (p.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.EmbeddedElement ||
+                p.GetAdjacentElement(LogicalDirection.Forward) is TableRow or TableCell) return false;
+        return true;
+    }
     static Guid Identity(TextElement element)
     {
         if (element.Tag is not Guid) element.Tag = Guid.NewGuid();
@@ -40,55 +48,95 @@ internal static class DocumentSurface
             if (style.Line > 0) p.LineHeight = style.Line;
         }
     }
+
     static IEnumerable<Element> Runs(InlineCollection inlines)
     {
         foreach (var inline in inlines)
         {
-            if (inline is Span span) { foreach (var child in Runs(span.Inlines)) yield return child; }
+            if (inline is InlineUIContainer { Child: FrameworkElement { Tag: Element item } }) yield return item;
+            else if (inline is Span span) { foreach (var child in Runs(span.Inlines)) yield return child; }
             else if (inline is Run or LineBreak)
-                yield return new(Identity(inline), Kind.Run, inline is Run r ? r.Text : "\n", Direction: inline.FlowDirection == FlowDirection.RightToLeft ? Direction.Rtl : Direction.Ltr, Style: Format(inline));
+                yield return new(Identity(inline), Kind.Run, inline is Run r ? r.Text : "\n", Direction: Dir(inline), Style: Format(inline));
             else throw new NotSupportedException();
         }
+    }
+    static Direction Dir(TextElement item) => (FlowDirection)item.GetValue(FrameworkElement.FlowDirectionProperty) == FlowDirection.RightToLeft ? Direction.Rtl : Direction.Ltr;
+    static FlowDirection Flow(Element item) => item.Direction == Direction.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+    static Element CaptureBlock(Block block)
+    {
+        if (block is Paragraph p)
+        {
+            int level = (int)p.GetValue(HeadingProperty);
+            return new(Identity(p), level > 0 ? Kind.Heading : Kind.Paragraph, Children: Runs(p.Inlines).ToArray(), Direction: Dir(p), Level: level, Style: Format(p));
+        }
+        if (block is Table t)
+        {
+            var rows = t.RowGroups.Single().Rows;
+            var children = rows.Where(r => r.Tag is not string).Select(r => new Element(Identity(r), Kind.Row,
+                Children: r.Cells.Select(c => new Element(Identity(c), Kind.Cell, Children: c.Blocks.Select(CaptureBlock).ToArray(), Direction: Dir(c))).ToArray())).ToArray();
+            string? caption = null;
+            if (rows.FirstOrDefault(r => r.Tag is string) is TableRow label)
+                caption = new TextRange(label.ContentStart, label.ContentEnd).Text.TrimEnd('\r', '\n', '\t');
+            return new(Identity(t), Kind.Table, Children: children, Direction: Dir(t), Caption: caption);
+        }
+        if (block is System.Windows.Documents.List list)
+            return new(Identity(list), Kind.List, list.MarkerStyle.ToString(), list.ListItems.Select(i => new Element(Identity(i), Kind.ListItem, Children: i.Blocks.Select(CaptureBlock).ToArray())).ToArray(), Dir(list), Level: list.StartIndex);
+        throw new NotSupportedException();
     }
     public static Document Capture(RichTextBox editor, Document original)
     {
         if (original.Schema != 1) throw new NotSupportedException();
-        List<Element> items = [];
-        foreach (var block in editor.Document.Blocks)
-        {
-            if (block is not Paragraph p) throw new NotSupportedException();
-            var level = (int)p.GetValue(HeadingProperty);
-            items.Add(new(Identity(p), level > 0 ? Kind.Heading : Kind.Paragraph, Children: Runs(p.Inlines).ToArray(),
-                Direction: p.FlowDirection == FlowDirection.RightToLeft ? Direction.Rtl : Direction.Ltr, Level: level, Style: Format(p)));
-        }
-        return original with { Body = items.ToArray() };
+        return original with { Body = editor.Document.Blocks.Select(CaptureBlock).ToArray() };
     }
     public static readonly DependencyProperty HeadingProperty = DependencyProperty.RegisterAttached("Heading", typeof(int), typeof(DocumentSurface), new FrameworkPropertyMetadata(0));
-    public static RichTextBox Load(Document doc)
+    static Block Restore(Element item, Func<Element, FrameworkElement> render)
     {
-        if (doc.Schema != 1 || doc.Body.Any(x => x.Kind is not (Kind.Heading or Kind.Paragraph) || x.Source != null ||
-            x.ResourceId != null || x.Children?.Any(y => y.Kind != Kind.Run || y.Source != null || y.Children != null || y.ResourceId != null) == true)) throw new NotSupportedException();
-        var flow = new FlowDocument
+        if (item.Source != null || item.ResourceId != null) throw new NotSupportedException();
+        if (item.Kind == Kind.Table)
         {
-            FontFamily = new("Times New Roman"),
-            FontSize = 16,
-            Foreground = Brushes.Black,
-            PagePadding = new(0),
-            FlowDirection = doc.Direction == Direction.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
-        };
-        foreach (var item in doc.Body)
-        {
-            var p = new Paragraph { Tag = item.Id, FlowDirection = item.Direction == Direction.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
-            p.SetValue(HeadingProperty, item.Level ?? (item.Kind == Kind.Heading ? 1 : 0));
-            Apply(p, item.Style);
-            if (item.Text != null) p.Inlines.Add(new Run(item.Text));
-            foreach (var child in item.Children ?? [])
+            var table = NewTable(0, 0); table.Tag = item.Id; table.FlowDirection = Flow(item);
+            foreach (var row in item.Children!)
             {
-                Inline r = child.Text == "\n" ? new LineBreak() : new Run(child.Text ?? "");
-                r.Tag = child.Id; r.FlowDirection = child.Direction == Direction.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight; Apply(r, child.Style); p.Inlines.Add(r);
+                var tr = new TableRow { Tag = row.Id };
+                table.RowGroups[0].Rows.Add(tr);
+                foreach (var cell in row.Children!)
+                {
+                    var tc = Cell(); tc.Tag = cell.Id; tc.FlowDirection = Flow(cell); tc.Blocks.Clear();
+                    foreach (var block in cell.Children!) tc.Blocks.Add(Restore(block, render));
+                    tr.Cells.Add(tc);
+                }
             }
-            flow.Blocks.Add(p);
+            Caption(table, item.Caption);
+            return table;
         }
+        if (item.Kind == Kind.List)
+        {
+            var list = new System.Windows.Documents.List { Tag = item.Id, MarkerStyle = Enum.Parse<TextMarkerStyle>(item.Text!), StartIndex = item.Level ?? 1, FlowDirection = Flow(item) };
+            foreach (var child in item.Children!)
+            {
+                var li = new ListItem { Tag = child.Id }; list.ListItems.Add(li);
+                foreach (var b in child.Children!) li.Blocks.Add(Restore(b, render));
+            }
+            return list;
+        }
+        if (item.Kind is not (Kind.Paragraph or Kind.Heading)) throw new NotSupportedException();
+        var p = new Paragraph { Tag = item.Id, FlowDirection = Flow(item) };
+        p.SetValue(HeadingProperty, item.Level ?? (item.Kind == Kind.Heading ? 1 : 0)); Apply(p, item.Style);
+        if (item.Text != null) p.Inlines.Add(new Run(item.Text));
+        foreach (var child in item.Children ?? [])
+        {
+            if (child.Source != null || child.Children != null) throw new NotSupportedException();
+            if (child.Kind != Kind.Run) { p.Inlines.Add(new InlineUIContainer(render(child))); continue; }
+            Inline r = child.Text == "\n" ? new LineBreak() : new Run(child.Text ?? "");
+            r.Tag = child.Id; r.FlowDirection = Flow(child); Apply(r, child.Style); p.Inlines.Add(r);
+        }
+        return p;
+    }
+    public static RichTextBox Load(Document doc, Func<Element, FrameworkElement> render)
+    {
+        if (doc.Schema != 1) throw new NotSupportedException();
+        var flow = new FlowDocument { FontFamily = new("Times New Roman"), FontSize = 16, Foreground = Brushes.Black, PagePadding = new(0), FlowDirection = doc.Direction == Direction.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
+        foreach (var item in doc.Body) flow.Blocks.Add(Restore(item, render));
         if (flow.Blocks.Count == 0) flow.Blocks.Add(new Paragraph { Margin = new(0, 0, 0, 8) });
         var box = new RichTextBox(flow)
         {

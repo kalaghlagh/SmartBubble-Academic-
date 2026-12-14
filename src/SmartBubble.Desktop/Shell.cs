@@ -22,7 +22,7 @@ public sealed partial class Shell : Window
     TextBlock status = null!;
     static readonly string[] Names = [
         "Research Brain|Cerveau de recherche|عقل البحث", "Academic Agent|Agent académique|الوكيل الأكاديمي",
-        "Thesis Builder|Rédaction de thèse|منشئ الرسائل", "Reformatting|Remise en forme|إعادة التنسيق",
+        "Thesis Builder|Rédaction de thèse|منشئ المذكرات", "Reformatting|Remise en forme|إعادة التنسيق",
         "Library|Bibliothèque|المكتبة", "Settings|Paramètres|الإعدادات", "Thesis workspace|Éditeur de thèse|محرر الرسالة"];
     static readonly string[] Icons = ["\uE721", "\uE945", "\uE8A5", "\uE8A9", "\uE8F1", "\uE713"];
     const string ImportLabel = "Import document|Importer un document|استيراد مستند";
@@ -110,6 +110,7 @@ public sealed partial class Shell : Window
         ColorOf("Sky", "#38BDF8", "#00668A"); ColorOf("OnSky", "#001E2C", "#FFFFFF");
         ColorOf("Selected", "#233D51", "#E0F2FE"); ColorOf("AI", "#BB9BFF", "#6D3BD7");
         ColorOf("Positive", "#45D4AB", "#04785C");
+        ColorOf("Danger", "#FF929B", "#B32035"); ColorOf("Amber", "#FFBF51", "#935600");
         ColorOf("Shade", "#9705080D", "#68202A38");
         Background = B("Ground"); Foreground = B("Ink");
     }
