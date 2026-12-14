@@ -33,7 +33,7 @@ Completion is the rounded percentage of editable leaf elements marked completed.
 | Review | Word count, find and replace within runs, selected-text suggestions | Spelling, revision tracking and independent scientific verification |
 | Export | Local Save remains available in the header | DOCX and PDF generation |
 
-The white sheet is a continuous editing surface. Selection assistance sends the selected passage and academic context through the central manager. Inspect the proposed replacement, then reject or replace. Changes can be undone in the active editor. No autonomous task executor runs. Reformatting writes an independent draft associated with the original's hash. Hide Original for more space. The draft starts blank. OCR, automatic reconstruction and advanced template processing remain deferred.
+The white sheet is a continuous editing surface. Selection assistance sends the selected passage and academic context through the central manager. Inspect the proposed replacement, then reject or replace. Changes can be undone in the active editor. No autonomous task executor runs. Reformatting writes an independent draft associated with the original's hash. Hide Original for more space. The draft starts blank. Use Extract content to import editable blocks. Advanced templates and exact page reproduction remain deferred.
 
 ## Structured editing
 
@@ -54,3 +54,9 @@ Close Studio and back up the entire local SmartBubbleAcademic folder before usin
 Run the README smoke commands in order in the same directory and Windows account. They exercise isolated data, write 16 WPF captures into artifacts/redesign and 15 more into artifacts/phase21 and check reopening from another process. The missing-provider status is intentional. No live inference, microphone input or real user database is required.
 
 For manual release checks, create a subject, link a file, select it and ask the Agent. Remove the chip and verify history isolation. Try dictation with each installed recognizer. Open a thesis, type different text into a chapter and child, rename and reorder them, mark completion, restart and verify the text and progress. Cancel a deletion before confirming on a disposable project. Try the six ribbon tabs, light and dark themes and Arabic RTL. Check keyboard reachability at 1366 × 768 and 1920 × 1080 with Windows scaling of 100%, 125%, 150% and 200%.
+
+## Selected-page extraction
+
+From Library open a document’s actions. From Thesis Builder use Insert → Extract content with the cursor in a body paragraph. Reformatting uses the current original. Choose pages and extraction mode, then check each page against the preview. Exclude pages or filter to tables or images. Edits apply to the selected insertion or copy. Reopening a cached result restores the original extraction. Append inserts at the end of the active section. Undo is available until leaving the editor.
+
+Research Brain exposes associated records and their extraction status. In Academic Agent choose the extraction action next to an attachment, review the selection and choose Use as evidence. Check the excerpt before sending. No background indexing occurs. See [local runtime instructions](PaddleOCR.md).

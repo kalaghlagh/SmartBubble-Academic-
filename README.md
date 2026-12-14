@@ -14,6 +14,8 @@
 
 ## Current Windows build
 
+Phase 3 adds native PDF and DOCX reading and optional local PaddleOCR-VL 1.8. [Setup, measured CPU results and limits](docs/PaddleOCR.md). Back up the closed app’s data folder before the schema 5 upgrade. The Windows artifact excludes the OCR environment and models.
+
 [Workspace guide](docs/Workspaces.md) · [AI providers and privacy](docs/ResearchBrain.md) · [Validation status](PROJECT_STATE.md)
 
 Research Brain organizes projects, subjects and evidence. Academic Agent hosts conversations. Thesis Builder opens a focused, section-based writing workspace. The broader objectives below describe the product roadmap.
@@ -258,7 +260,7 @@ flowchart TD
 | Development Assistant | OpenAI Codex |
 | UI Design | Google Stitch |
 
-Final editor libraries, OCR runtime requirements, embedding models, and vector index implementations will be selected after technical validation.
+Final editor libraries, embedding models, and vector index implementations will be selected after technical validation.
 
 ## Proposed Project Structure
 
@@ -413,7 +415,7 @@ Arabic support includes right-to-left interfaces, document editing, mixed-direct
 | 00 | Architecture and UI design | In Progress |
 | 01 | Application foundation and desktop UI | Implemented |
 | 02 | AI Provider Manager and Research Brain Core | Implemented |
-| 03 | Document Intelligence and PaddleOCR-VL | Planned |
+| 03 | Document Intelligence and PaddleOCR-VL | CPU evaluation |
 | 04 | Academic Library and Knowledge Engine | Planned |
 | 05 | Shared Advanced Document Editor | Planned |
 | 06 | Complete Thesis Builder | Planned |

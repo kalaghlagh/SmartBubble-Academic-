@@ -25,3 +25,7 @@ Keep Research Brain focused on research projects, subjects, selected sources, no
 Keep stable thesis section identifiers, independent bodies, explicit progress and deterministic assembly. Save before navigation, retain failed edits for retry and confirm destructive actions. Preserve schema 2 data and existing originals. Exercise isolated restart in Windows CI without external models. See [workspace guide](docs/Workspaces.md) for supported commands and deferred features.
 
 Round-trip structured sections, captions and pictures across navigation and restart. Keep document direction independent of UI language. Confirm Library deletion against current associations, preserve originals and recover from locked managed copies.
+
+## Phase 3
+
+Read selected pages on demand. Preserve the original, logical direction, source identity and structure. Return partial or unavailable states for missing pages. Allow review before copying, inserting or using excerpts. Keep native PDF and DOCX available offline without Python. Use only a verified optional local CPU module for scans. No cloud OCR, silent transmission, indexing, autonomous corrections or fixed-page export. See [qualification and limitations](docs/PaddleOCR.md).

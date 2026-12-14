@@ -1,6 +1,6 @@
 # Permanent development rules
 
-Read PROJECT_STATE.md, REQUIREMENTS.md and ARCHITECTURE.md before changes. The workspace redesign builds on Phase 2. Research Brain manages knowledge and orchestration. Academic Agent owns conversation UI. Stop before Phase 3 unless explicitly authorized. Do not implement OCR, RAG, scientific APIs, agent execution, advanced editing, reconstruction or an installer in this phase.
+Read PROJECT_STATE.md, REQUIREMENTS.md and ARCHITECTURE.md before changes. The workspace redesign builds on Phase 2. Research Brain manages knowledge and orchestration. Academic Agent owns conversation UI. Phase 3 authorizes local document intelligence. Stop before Phase 4. Keep indexing, scientific APIs, autonomous execution, advanced editing, fixed layout and installer work out of scope.
 
 * Keep .NET 10 WPF, MVVM, dependency injection and a single desktop process. Respect project reference direction. Keep the domain independent of the UI and use one document model.
 * Research Brain plans. Academic Agent may eventually invoke approved typed internal tools only. Never expose arbitrary shell access, desktop automation or Office COM. Route every AI request through IProviderManager. Keep credentials within the provider infrastructure using DPAPI.
@@ -14,3 +14,6 @@ Read PROJECT_STATE.md, REQUIREMENTS.md and ARCHITECTURE.md before changes. The w
 * Run --smoke and then --smoke-reopen from the same directory and account. Use isolated fixtures only. See docs/Workspaces.md.
 * Preserve user edits, commit focused changes, never force push or merge automatically.
 * Preserve upgrades through schema 4. Keep embedded pictures separate from Library copies. Never delete external paths. Exercise structured round trips and locked archive retries.
+
+* Preserve upgrades through schema 5. Route native and optional OCR results through Documents.Intelligence. Never download weights on launch or in ordinary CI. Keep Python IPC local and bounded. Distinguish layout confidence from transcription accuracy.
+* Use isolated synthetic fixtures for benchmarks. Protect original archives and retained pictures. Keep raw diagnostics opt-in. Recheck cancellation followed by another real request when changing worker lifetime. See docs/PaddleOCR.md.

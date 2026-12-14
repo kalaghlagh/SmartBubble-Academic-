@@ -15,7 +15,11 @@ Desktop references Application, Infrastructure, Documents, AI and IPC. Infrastru
 | Document Intelligence | Parse, normalize and extract into Domain.Document through a cancellable Python contract. |
 | Document Workspace | Share geometry, direction, provenance, validation and editing contracts between thesis and reformatting. |
 
-The engines and editor directories reserve future locations. No Python process starts. IPC detects local OS, CPU and memory and reserves model lifecycle operations. See [OCR compatibility](docs/PaddleOCR.md). Domain.Document is versioned JSON. Elements retain GUIDs, page references and confidence. The inactive WebView2 adapter permits only a ready message from a reserved local origin. Open XML interoperability remains future work.
+Documents.Intelligence verifies the source hash, validates selection and routes individual pages. PdfPig reads native content and its Skia renderer rasterizes previews and OCR inputs on CPU. Open XML reads bounded DOCX packages. PageWorker serializes optional OCR requests over private redirected pipes. Its Python process reuses the layout session and launches a fixed offline recognition executable per crop. Idle release is 60 seconds. See [runtime details](docs/PaddleOCR.md).
+
+Schema 5 adds an extraction table keyed by Library hash and job digest. The digest covers extension, ordered pages, processing options, reader version, document schema and OCR revision. Six latest jobs per source are retained. Only complete matches are reused. On reopening, unfinished processing is reported as interrupted. Removing the source deletes its jobs in the same transaction. Pictures remain independently addressable to preserve saved edits.
+
+Each PageResult holds a Domain.Document. Origin adds page-local reading order, bounds with units, method, version, revision and source element identity. Insertion creates fresh editor IDs. Agent evidence includes source hash prefix and page, follows normal provider consent and remains untrusted.
 
 ## Storage and trust
 

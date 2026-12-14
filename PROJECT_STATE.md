@@ -1,3 +1,11 @@
+# Phase 3 · 15 December 2026
+
+Branch feature/phase3-document-intelligence starts at Phase 2.1 commit 53ffa94. Baseline verification found 94 passing tests. Schema 5 preserves existing records and adds transactional extraction caching. Native PDF, hybrid routing, DOCX and optional CPU OCR share a review flow in Library, Thesis Builder, Reformatting and Academic Agent. Research Brain shows linked source status and results. See [setup, backend choices, limits and measurements](docs/PaddleOCR.md).
+
+Local verification used Windows 11 Pro x64, .NET SDK 10.0.401 and synthetic fixtures. Restore, Debug and Release builds and all 118 tests passed. Both Debug and published Windows Release passed --smoke and --smoke-reopen in sequence. The WPF checks saved a corrected table and embedded picture, removed the source, reopened the thesis and checked provenance. The separate opt-in Debug run verified real worker cancellation and recovery, two Arabic lines from scanned page 4, a nine-cell table and an equation. The model environment is staged for qualification and excluded from the shipped app. Ordinary CI uses no model or external inference. WPF captures 01–14 show the native workflow. Captures 15–19 require real inference. Artifacts remain local.
+
+The Windows PDF renderer caused a Radeon driver fault during the hybrid smoke check. Switching to CPU Skia resolved the repro. The first layout parser needed quadrilateral and overlap handling. Worker cancellation exposed a disposed timer and was retested after correction. This is limited CPU qualification. Manual UI and installation walkthroughs, broad document accuracy, physical DPI and long-job reliability remain open. Keep Phase 4 gated on explicit authorization.
+
 # Phase 2.1 · 14 December 2026
 
 Branch fix/phase2-1-workspace-refinement builds on 0e0c9c1. Previously most Insert commands were disabled and the surface captured paragraphs and runs. The shared WPF editor now persists structured objects and lists. Thesis rows use fixed action columns. Library removal checks dependencies and queues failed cleanup. Schema 4 preserves existing sections. See [commands and limits](docs/Workspaces.md).
