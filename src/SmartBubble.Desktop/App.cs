@@ -9,6 +9,7 @@ namespace SmartBubble.Desktop;
 
 public partial class App : System.Windows.Application
 {
+    internal static string DataRoot => root;
     static string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartBubbleAcademic");
     ServiceProvider? services;
     internal static bool IsSmoke { get; private set; }
@@ -53,7 +54,11 @@ public partial class App : System.Windows.Application
         async void RunChecks(object? sender, EventArgs args)
         {
             shell.ContentRendered -= RunChecks;
-            if (reopen) shell.CheckReopened(); else await shell.CheckViews();
+            if (reopen) shell.CheckReopened();
+#if DEBUG
+            else if (e.Args.Contains("--qualify-ocr")) await shell.CheckOcr();
+#endif
+            else await shell.CheckViews();
             Shutdown(0);
         }
     }

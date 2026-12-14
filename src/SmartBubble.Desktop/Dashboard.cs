@@ -134,8 +134,8 @@ public sealed partial class Shell
             {
                 var check = Check(s.Title, chosen.Contains(s.Hash));
                 check.Click += (_, _) => { if (check.IsChecked == true) chosen.Add(s.Hash); else chosen.Remove(s.Hash); };
-                items.Children.Add(Frame(check, right: More((OpenLabel, () => PreviewDialog(s)), (RemoveLabel, () => { data.Link(w.Id, s.Hash, false); chosen.Remove(s.Hash); Render(); }))));
-                items.Children.Add(Hint("Imported · metadata only|Importé · métadonnées|مستورد · بيانات وصفية"));
+                items.Children.Add(Frame(check, right: More((ReviewContent, () => Review(s, data.Lookup(s.Hash), false)), (OpenLabel, () => PreviewDialog(s)), (RemoveLabel, () => { data.Link(w.Id, s.Hash, false); chosen.Remove(s.Hash); Render(); }))));
+                items.Children.Add(Hint(StatusOf(s)));
             }
             if (items.Children.Count == 0) items.Children.Add(Hint(Empty));
         }

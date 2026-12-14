@@ -127,7 +127,7 @@ public sealed partial class Shell
         if (Controls<ListBox>(this).Single().Items.Count != 0) throw new InvalidOperationException();
         global.Text = "chapter";
         if (Controls<ListBox>(this).Single().Items.Count != 1) throw new InvalidOperationException();
-        await CheckRefinement(source);
+        await CheckRefinement(source); await CheckExtraction(); vm.Configure(new(Light: true));
         vm.Navigate(Screen.Settings); await Capture("14-settings");
         foreach (var (width, height) in new[] { (1366, 768), (1093, 614), (910, 512), (683, 384), (1920, 1080) })
         {
@@ -159,7 +159,7 @@ public sealed partial class Shell
     {
         if (!vm.Rtl || !vm.Options.Light || data.Spaces().Count != 6 || data.ActiveBook != vm.Projects.Single().Id || data.Conversations().Count != 1) throw new InvalidOperationException();
         OpenBook(vm.Projects.Single());
-        VerifyStructures();
+        VerifyStructures(); VerifyExtracted();
         if (vm.Sources.Count != 0 || !TextContent().StartsWith("How does rainfall") || TextContent().Contains("Site selection")) throw new InvalidOperationException();
     }
     async Task Capture(string name, ContextMenu? menu = null)

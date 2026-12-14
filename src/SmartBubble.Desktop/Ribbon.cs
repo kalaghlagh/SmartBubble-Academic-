@@ -134,6 +134,7 @@ public sealed partial class Shell
                     Add(Tool(MultiList, "\uE8FD", null)); Space(); Divide();
                     Add(Tool(Search, "\uE721", FindText), Tool(ReplaceLabel, "\uE8AB", FindText)); break;
                 case 1:
+                    Add(Tool(ExtractLabel, "\uE8E5", PickSource, true)); Divide();
                     string[] icons = ["\uE80A", "\uEB9F", "∑", "Ω", "\uE71B", "\uE8D2", "x¹", "\uE7C3", "\uE8B3", "\uE8A5", "\uE8A5", "#"];
                     foreach (var (i, name) in InsertLabels.Index())
                     {

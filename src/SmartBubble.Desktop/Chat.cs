@@ -18,7 +18,7 @@ public sealed partial class Shell
     const string ChatTitle = "Conversation title|Titre de discussion|عنوان المحادثة";
     const string NewChat = "New conversation|Nouvelle discussion|محادثة جديدة";
     const string SendLabel = "Send|Envoyer|إرسال";
-    const string EvidenceRequired = "Paste source text first. Imported files supply metadata only.|Collez un extrait. Seules les métadonnées sont accessibles.|ألصق النص أولاً. تتوفر بيانات الملف الوصفية فقط.";
+    const string EvidenceRequired = "Paste text or review an extraction and choose Use as evidence.|Collez du texte ou sélectionnez un extrait après vérification.|ألصق نصًا أو راجع الاستخراج واختر استخدام كنص مصدر.";
     const string Limited = "No retrieval or scientific verification|Sans recherche ni validation scientifique|دون استرجاع أو تحقق علمي";
     static readonly Intent[] Actions = [Intent.Learn, Intent.Summary, Intent.Literature, Intent.Plan, Intent.Compare, Intent.Gap, Intent.MindMap, Intent.Flashcards, Intent.Quiz, Intent.Teach];
     void Choose(Chat? chat)
@@ -148,8 +148,8 @@ public sealed partial class Shell
         if (research.Action != null) chips.Children.Add(Btn(research.Action + " ×", () => { research.Action = null; Render(); }));
         foreach (var s in vm.Sources.Where(x => vm.Selected.Contains(x.Hash)))
         {
-            var chip = Btn(s.Extension + " · " + s.Title + "  ×", () => { vm.Selected.Remove(s.Hash); if (research.Current != null) data.Link(research.Current.Id, s.Hash, false); Render(); });
-            chip.Content = TLiteral(s.Extension + " · " + s.Title + "  ×"); chip.ToolTip = L(EvidenceRequired); chips.Children.Add(chip);
+            var chip = Btn(s.Extension + " · " + s.Title + "  ×", () => { vm.Selected.Remove(s.Hash); research.Detach(s.Hash); if (research.Current != null) data.Link(research.Current.Id, s.Hash, false); Render(); });
+            chip.Content = TLiteral(s.Extension + " · " + s.Title + "  ×"); chip.ToolTip = L(EvidenceRequired); chips.Children.Add(chip); chips.Children.Add(Btn(StatusOf(s) + " · " + L(ExtractLabel), () => Review(s, data.Lookup(s.Hash), false)));
         }
         var options = providers.Profiles.Where(p => p.Enabled).ToArray();
         int index = Array.FindIndex(options, p => p.Id == (research.ProviderId ?? providers.Routing.Default));

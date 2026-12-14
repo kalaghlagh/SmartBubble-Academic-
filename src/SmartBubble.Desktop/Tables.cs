@@ -56,7 +56,7 @@ internal static partial class DocumentSurface
         if (cell?.Parent is not TableRow row || row.Parent is not TableRowGroup group || group.Parent is not Table table) return false;
         var rows = group.Rows;
         int i = rows.IndexOf(row), j = row.Cells.IndexOf(cell), n = row.Cells.Count, first = rows[0].Tag is string ? 1 : 0;
-        if (i < first && action != "delete") return false;
+        if ((i < first || rows.Skip(first).Any(r => r.Cells.Count != n || r.Cells.Any(c => c.RowSpan != 1 || c.ColumnSpan != 1))) && action != "delete") return false;
         box.BeginChange();
         try
         {

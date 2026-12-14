@@ -52,6 +52,7 @@ public sealed partial class Shell
     void Dismiss()
     {
         if (dialog == null) return;
+        if (extracting && operation != null) { operation.Cancel(); return; }
         operation?.Cancel(); dialog.Children.Clear(); dialog = null; Content = page; page!.IsEnabled = true; page = null;
     }
     void Modal(string title, UIElement body, UIElement? footer = null, double width = 570)

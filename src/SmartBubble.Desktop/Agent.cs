@@ -170,9 +170,9 @@ public sealed partial class Shell
         Modal(Attach, Stack(Btn("Add document|Ajouter un document|إضافة مستند", () => Browse(false)),
             Btn("Add image|Ajouter une image|إضافة صورة", () => Browse(true)), Btn("Select from Library|Depuis la bibliothèque|اختيار من المكتبة", () =>
             {
-                var list = Stack(); foreach (var s in vm.Sources) list.Children.Add(Btn(s.Title + "  " + s.Extension, () => { Dismiss(); Add(s); }));
+                var list = Stack(); foreach (var s in vm.Sources) list.Children.Add(Btn(s.Title + "  " + s.Extension, () => { Dismiss(); Add(s); if (owner == null && vm.Selected.Contains(s.Hash)) Review(s, data.Lookup(s.Hash), false); }));
                 if (list.Children.Count == 0) list.Children.Add(Hint(Empty)); Modal(Names[4], list);
-            }), Hint("Only metadata enters AI context.|Métadonnées uniquement.|بيانات وصفية فقط.")), width: 390);
+            }), Hint("Only metadata unless you include an excerpt.|Métadonnées sauf ajout explicite d’un extrait.|بيانات وصفية فقط ما لم تضف مقتطفًا.")), width: 390);
     }
     async void AttachFiles(string[] paths, Action<Source>? add = null)
     {
@@ -188,6 +188,7 @@ public sealed partial class Shell
                 if (add != null) add(vm.Current!); else if (chat == research.Current && context == research.Project) vm.Selected.Add(vm.Current!.Hash);
             }
             Render();
+            if (vm.Page == Screen.Agent && paths.Length == 1 && vm.Current is Source attached && vm.Selected.Contains(attached.Hash)) SelectPages(attached);
         }
         catch (Exception ex) { if (!closing) Error(ex); }
         finally { busy = false; if (closing) Close(); }

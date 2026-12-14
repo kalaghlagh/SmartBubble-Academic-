@@ -2,8 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.IO;
-using Windows.Data.Pdf;
-using Windows.Storage.Streams;
+
 using SmartBubble.Documents;
 using SmartBubble.Domain;
 
@@ -41,25 +40,14 @@ public sealed partial class Shell
             var gallery = Stack();
             if (source.Extension == ".pdf")
             {
-                using var file = File.OpenRead(path);
-                using var input = file.AsRandomAccessStream();
-                var pdf = await PdfDocument.LoadFromStreamAsync(input);
-                for (uint i = 0; i < Math.Min(6u, pdf.PageCount); i++)
+                var count = await Task.Run(() => { using var pdf = UglyToad.PdfPig.PdfDocument.Open(path); return pdf.NumberOfPages; }, token);
+                for (int i = 0; i < Math.Min(6, count); i++)
                 {
                     if (closing || !original.IsLoaded || dialog == null && source != vm.Current) return;
-                    using var page = pdf.GetPage(i);
-                    using var output = new InMemoryRandomAccessStream();
-                    await page.RenderToStreamAsync(output, new PdfPageRenderOptions
-                    {
-                        DestinationWidth = 900,
-                        DestinationHeight = (uint)Math.Clamp(page.Size.Height / page.Size.Width * 900, 1, 2400)
-                    });
-                    output.Seek(0);
-                    using var stream = output.AsStreamForRead();
-                    var bitmap = Decode(stream);
+                    var bitmap = await RenderPdf(path, i + 1, 900, token);
                     if (i == 0) large.Source = bitmap;
-                    var thumb = Btn($"{i + 1} / {pdf.PageCount}", () => large.Source = bitmap);
-                    thumb.Content = Stack(new Image { Source = bitmap, Height = 90 }, Hint($"{i + 1} / {pdf.PageCount}"));
+                    var thumb = Btn($"{i + 1} / {count}", () => large.Source = bitmap);
+                    thumb.Content = Stack(new Image { Source = bitmap, Height = 90 }, Hint($"{i + 1} / {count}"));
                     gallery.Children.Add(thumb);
                 }
             }

@@ -41,7 +41,7 @@ public sealed partial class Shell
         Modal(DeleteDoc, body, Row(Btn(Cancel, Dismiss), Tool(ConfirmDelete, "\uE74D", () =>
         {
             bool clean = data.RemoveSource(source, refs);
-            chosen.Remove(source.Hash); vm.Selected.Remove(source.Hash);
+            chosen.Remove(source.Hash); vm.Selected.Remove(source.Hash); research.Detach(source.Hash);
             if (vm.Current?.Hash == source.Hash) vm.Current = null;
             Dismiss(); Render();
             if (!clean) Modal(DeleteDoc, Hint(RetryCleanup));
@@ -66,13 +66,17 @@ public sealed partial class Shell
                 var item = new ListBoxItem { Tag = s, HorizontalContentAlignment = HorizontalAlignment.Stretch };
                 var more = Options(MoreLabel, "\uE712", false,
                     new(PreviewLabel, "\uE890", () => PreviewDialog(s)),
+                    new(ExtractLabel, "\uE8E5", () => SelectPages(s)),
+                    new(ReviewContent, "\uE890", () => Review(s, data.Lookup(s.Hash), false)),
+                    new(ExtractAgain, "\uE777", () => SelectPages(s, false, true)),
+                    new(WarningsLabel, "\uE7BA", () => Review(s, data.Lookup(s.Hash), false)),
                     new(OpenCopy, "\uE8A7", () => FileOperation(s)),
                     new(EditDetails, "\uE70F", () => { item.IsSelected = true; Inspect(s, true); }),
                     new(Associate, "\uE71B", () => AssociateSource(s)),
                     new(DeleteDoc, "\uE74D", () => ConfirmSource(s), true, "Danger"));
                 more.Tag = s.Hash;
                 var icon = CommandGlyph(s.Extension switch { ".pdf" => "\uEA90", ".docx" => "\uE8A5", _ => "\uEB9F" }, "Sky");
-                var line = Frame(Stack(TLiteral(s.Title), Hint($"{s.Extension[1..].ToUpperInvariant()}    {s.Author}    {s.Category}    {s.Collection}")), left: icon, right: more);
+                var line = Frame(Stack(TLiteral(s.Title), Hint($"{s.Extension[1..].ToUpperInvariant()}    {StatusOf(s)}   {s.Author}    {s.Category}    {s.Collection}")), left: icon, right: more);
                 line.ContextMenu = more.ContextMenu; item.Content = line;
                 list.Items.Add(item);
                 if (s.Hash == vm.Current?.Hash) item.IsSelected = true;
@@ -151,9 +155,7 @@ public sealed partial class Shell
                     o.OfflineOnly ? 0 : 1, i => vm.Configure(o with { OfflineOnly = i == 0 })), Hint(o.OfflineOnly ? UiCloudDisabled : UiConsentRequired))),
             Card(Stack(H(UiPreferredProviderType),
                 Pick([L(UiLocal), L(UiCloud)], o.ProviderMode == "Local" ? 0 : 1, i => vm.Configure(o with { ProviderMode = i == 0 ? "Local" : "Cloud" })))),
-            Card(Stack(H(UiDocumentIntelligence), Hint(IPC.IPythonDocumentIntelligence.Model),
-                Pick(["CPU", "GPU"], o.Device == "CPU" ? 0 : 1, i => vm.Configure(o with { Device = i == 0 ? "CPU" : "GPU" })),
-                Hint(UiPreferredHardwareOnlyRuntimeUnverified), Hint(Later))));
+            RuntimePanel());
         panel.Children.Add(Card(Stack(H(VoiceLabel), Hint(string.Join("    ", langs.Select(l => l + "  " + (voice.Supports(l) ? "✓" : L(Later))))))));
         panel.Children.Add(Card(Stack(H(UiAbout), Hint(Title + "   ·   .NET 10"))));
         panel.MaxWidth = 820;

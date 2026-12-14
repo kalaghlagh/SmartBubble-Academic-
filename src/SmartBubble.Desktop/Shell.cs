@@ -38,13 +38,14 @@ public sealed partial class Shell : Window
     readonly ResearchViewModel research;
     readonly ProviderViewModel providers;
     readonly IAcademicStore data;
+    readonly IStore imports;
     readonly IVoiceInput voice;
-    public Shell(StudioViewModel model, ResearchViewModel research, ProviderViewModel providers, IAcademicStore data, IVoiceInput voice)
+    public Shell(StudioViewModel model, ResearchViewModel research, ProviderViewModel providers, IAcademicStore data, IVoiceInput voice, IStore imports)
     {
-        vm = model; this.data = data; this.voice = voice;
+        this.imports = imports; vm = model; this.data = data; this.voice = voice;
         this.research = research;
         this.providers = providers;
-        DataContext = vm;
+        Closed += (_, _) => module?.Dispose(); DataContext = vm;
         Title = "Smart Bubble Academic Studio";
         FontFamily = new("Inter, Segoe UI");
         FontSize = 13;

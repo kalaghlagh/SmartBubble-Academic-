@@ -86,7 +86,7 @@ public sealed partial class Shell
         Invoke(InsertTab); await Shot("10-nested");
         vm.Query = ""; vm.Navigate(Screen.Library);
         var menu = await OpenMenu(source.Hash, "11-library-menu");
-        if (menu.Items.OfType<MenuItem>().Count() != 5) throw new InvalidOperationException();
+        if (menu.Items.OfType<MenuItem>().Count() != 9) throw new InvalidOperationException();
         Invoke(DeleteDoc); await Shot("12-delete"); Dismiss();
         if (vm.Sources.Count != 1) throw new InvalidDataException();
         Invoke(DeleteDoc); Invoke(ConfirmDelete);

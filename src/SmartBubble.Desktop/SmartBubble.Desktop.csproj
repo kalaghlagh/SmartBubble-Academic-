@@ -6,6 +6,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../../engines/document_intelligence/worker.py;../../engines/document_intelligence/requirements.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="PdfPig.Rendering.Skia" Version="0.1.16.7" />
     <ProjectReference Include="../SmartBubble.Application/SmartBubble.Application.csproj" />
     <ProjectReference Include="../SmartBubble.Infrastructure/SmartBubble.Infrastructure.csproj" />
     <ProjectReference Include="../SmartBubble.Documents/SmartBubble.Documents.csproj" />

@@ -47,7 +47,19 @@ public sealed class ResearchViewModel(IResearchStore data, IProviderManager mana
         return (result.Error, answer.ToString());
     }
     public Chat? Current { get; private set; }
-    public string Evidence = "";
+    readonly Dictionary<string, List<string>> excerpts = [];
+    string evidence = "";
+    public string Evidence
+    {
+        get => evidence + string.Concat(excerpts.Values.SelectMany(list => list).Select(x => "\n" + x));
+        set { evidence = value; excerpts.Clear(); }
+    }
+    public void AddExcerpt(string hash, string text)
+    {
+        if (!excerpts.TryGetValue(hash, out var list)) excerpts.Add(hash, list = []);
+        list.Add(text);
+    }
+    public void Detach(string hash) => excerpts.Remove(hash);
     public Intent? Action;
     public string Detail = "Standard";
     public Guid? ProviderId;
