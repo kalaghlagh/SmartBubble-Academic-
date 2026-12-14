@@ -1,0 +1,50 @@
+using Microsoft.Extensions.DependencyInjection;
+using SmartBubble.AI;
+using SmartBubble.Application;
+using SmartBubble.Infrastructure;
+using System.IO;
+using System.Windows;
+
+namespace SmartBubble.Desktop;
+
+public partial class App : System.Windows.Application
+{
+    static string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartBubbleAcademic");
+    ServiceProvider? services;
+    public static void Log(Exception error)
+    {
+        try { File.AppendAllText(Path.Combine(root, "studio.log"), $"{DateTime.UtcNow:O} {error.GetType().Name} {error.HResult} {error.StackTrace}\n"); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        bool smoke = e.Args.Contains("--smoke");
+        if (smoke) root = Path.Combine(Path.GetTempPath(), "Studio-" + Guid.NewGuid());
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log(args.Exception);
+            args.Handled = true;
+            if (!smoke) MessageBox.Show("Smart Bubble could not continue. Check studio.log in LocalAppData.");
+            Shutdown(1);
+        };
+        services = new ServiceCollection().AddSingleton<IStore>(_ => new Store(root))
+            .AddSingleton<ICredentialVault>(_ => new Vault(root)).AddSingleton<IProviderManager, ProviderManager>()
+            .AddSingleton<StudioViewModel>().AddSingleton<Shell>().BuildServiceProvider();
+        var shell = services.GetRequiredService<Shell>();
+        if (smoke) shell.ContentRendered += RunChecks;
+        shell.Show();
+        async void RunChecks(object? sender, EventArgs args)
+        {
+            shell.ContentRendered -= RunChecks;
+            await shell.CheckViews();
+            Shutdown(0);
+        }
+    }
+    protected override void OnExit(ExitEventArgs e)
+    {
+        services?.Dispose();
+        base.OnExit(e);
+    }
+}
