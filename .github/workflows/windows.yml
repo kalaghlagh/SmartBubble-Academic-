@@ -21,6 +21,12 @@ jobs:
           path: artifacts/tests/*.trx
       - run: dotnet build SmartBubble.sln -c Release --no-restore
       - run: dotnet publish src/SmartBubble.Desktop -c Release --no-build -o artifacts/windows
+      - name: Exercise WPF and reopen isolated database
+        shell: pwsh
+        run: |
+          dotnet artifacts/windows/SmartBubble.Desktop.dll --smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet artifacts/windows/SmartBubble.Desktop.dll --smoke-reopen
       - uses: actions/upload-artifact@v4
         with:
           name: SmartBubble-Windows
