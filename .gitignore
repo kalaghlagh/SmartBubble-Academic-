@@ -31,3 +31,8 @@ data/
 *.pfx
 *.local.*
 design/stitch_smart_bubble_academic_studio/
+
+*.gguf
+*.part
+venv/
+*.whl
