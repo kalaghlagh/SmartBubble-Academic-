@@ -1,4 +1,4 @@
-# Phase 1 requirements
+# Phase 1 foundation requirements
 
 Target .NET 10 WPF with Windows API contract 10.0.19041.0. Development requires Git and the .NET 10 SDK. Framework-dependent builds need .NET 10 Windows Desktop Runtime. Reserve WebView2 Evergreen for the future editor. No Python, paid service, model download or Office dependency is required to launch.
 
@@ -13,3 +13,7 @@ Target .NET 10 WPF with Windows API contract 10.0.19041.0. Development requires 
 | Reliability | Parameterized SQLite, schema migrations, cancellation, DPAPI, message validation, round trips and Windows CI with downloadable artifacts. |
 
 See PROJECT_STATE.md for actual coverage and limitations. README includes future scope.
+
+## Phase 2 requirements
+
+Preserve the foundation and migrate existing databases transactionally. All AI calls require a centrally configured provider, endpoint validation and offline policy. Require consent per remote attempt. Never persist plaintext keys. Provide cancellable streaming, bounded retries and ordered opt-in fallback without partial replay. Scope history and confirmed memory by project. Include only selected metadata and pasted evidence in bounded academic context. Keep planning and output checks deterministic when possible. Provide inert rendering, failure recovery and explicit unsupported states. Automated provider tests must run without live services or keys. See [provider and research guide](docs/ResearchBrain.md).

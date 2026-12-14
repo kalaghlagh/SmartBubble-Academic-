@@ -8,7 +8,7 @@ Desktop references Application, Infrastructure, Documents, AI and IPC. Infrastru
 
 | Engine | Responsibility |
 |---|---|
-| Research Brain | Understand intent, maintain context and plan research. |
+| Research Brain | Classify intent, build context, plan, invoke the provider manager and validate outputs. |
 | Academic Agent | Validate approvals and dispatch controlled academic tasks. |
 | Academic Engine | Learning, writing, analysis, research and citation logic. |
 | Knowledge Engine | Index, retrieve and ground responses in source material. |
@@ -19,6 +19,12 @@ The engines and editor directories reserve future locations. No Python process s
 
 ## Storage and trust
 
-%LOCALAPPDATA%/SmartBubbleAcademic holds studio.db, .source archives and copies. SQLite version 1 stores typed JSON by kind and key. Transactions protect migrations and mutations. Imports stage files, check signatures, hash and promote before inserting metadata. A crash can leave an unreferenced archive that a repeated import can reuse. Duplicates retain existing metadata. Open copy invokes the Windows handler on a verified copy with a permitted extension. Edits never change the archive.
+%LOCALAPPDATA%/SmartBubbleAcademic holds studio.db, .source archives and copies. SQLite version 2 preserves version 1 typed records and adds indexed chats and turns. Transactions protect migrations and mutations. Imports stage files, check signatures, hash and promote before inserting metadata. A crash can leave an unreferenced archive that a repeated import can reuse. Duplicates retain existing metadata. Open copy invokes the Windows handler on a verified copy with a permitted extension. Edits never change the archive.
 
-DPAPI uses CurrentUser with per-provider entropy. ProviderManager rejects all requests. Future cloud routing must verify consent, expiry, destination, request identity and payload. Preferences alone cannot authorize transmission. Diagnostics record exception types, codes and stack traces.
+DPAPI uses CurrentUser with per-provider entropy. ProviderManager verifies per-attempt consent, expiry, destination, request identity and payload hash. Keys are DPAPI-protected separately and bound to the saved base URL. Preferences alone cannot authorize transmission. Diagnostics record exception types, codes and stack traces.
+
+## Phase 2 request lifecycle
+
+ResearchViewModel orchestrates a turn through IRequestBuilder, IProviderManager and IResponseProcessor. Academic owns deterministic planning, versioned prompts and local validation. Router orders profiles. Protocol serializes the three wire formats and parses bounded SSE streams. ProviderManager owns offline enforcement, consent, credentials, deadlines, normalization, cancellation and sequential fallback. A singleton HTTP client pools connections and a semaphore serializes requests. ToolRegistry is isolated from model execution. The WPF renderer never executes web content.
+
+Schema 2 adds indexed project and subject scopes, stable turn sequence and cascading deletion. Each turn pairs a question, pasted text, intent, state, timestamps, response, usage and warnings. Project memory, profiles and routing use typed records. Research output is checkpointed on a worker thread. A recovered streaming row is shown as interrupted. See [request and trust details](docs/ResearchBrain.md).

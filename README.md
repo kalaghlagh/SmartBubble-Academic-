@@ -406,7 +406,7 @@ Arabic support includes right-to-left interfaces, document editing, mixed-direct
 |---|---|---|
 | 00 | Architecture and UI design | In Progress |
 | 01 | Application foundation and desktop UI | Implemented |
-| 02 | AI Provider Manager and Research Brain Core | Planned |
+| 02 | AI Provider Manager and Research Brain Core | Implemented |
 | 03 | Document Intelligence and PaddleOCR-VL | Planned |
 | 04 | Academic Library and Knowledge Engine | Planned |
 | 05 | Shared Advanced Document Editor | Planned |
@@ -459,7 +459,13 @@ dotnet run --project src/SmartBubble.Desktop --no-build -- --smoke
 dotnet run --project src/SmartBubble.Desktop --no-build
 ```
 
-The smoke check uses a temporary profile and writes two test captures under artifacts. Use Ctrl+1 through Ctrl+6 to navigate and Ctrl+K then Enter to search Library metadata. Save a thesis title, select Open, then return to Thesis Builder to rename it. Import a document twice to check duplicate handling. Restart to verify settings and saved records. See PROJECT_STATE.md for tested scope.
+The smoke check uses a temporary profile and writes application captures under artifacts. Use Ctrl+1 through Ctrl+6 to navigate and Ctrl+K then Enter to search Library metadata. Save a thesis title, select Open, then return to Thesis Builder to rename it. Import a document twice to check duplicate handling. Restart to verify settings and saved records. See PROJECT_STATE.md for tested scope.
+
+### Research Brain quick start
+
+Open Settings → AI providers. Local only is the default. Configure a running loopback server with a locally installed model, or explicitly allow remote requests under Storage & privacy. Save the profile, refresh its catalog if supported, select the model and save again. In Research Brain use Ctrl+Enter to send and Esc to stop. Only paste content you intend to store locally and disclose to the chosen model. Imported files supply metadata only.
+
+Read the [provider and research guide](docs/ResearchBrain.md) before live testing. Cloud inference may incur charges. The automatic tests do not contact providers.
 
 ## Development Principles
 
@@ -518,7 +524,7 @@ Every development phase must document its actual test results, known limitations
 
 ## Project Status
 
-The Phase 1 Windows foundation is available on the development branch. See PROJECT_STATE.md for verified capabilities.
+The Phase 2 development branch includes the Windows foundation, centralized AI providers and persistent Research Brain conversations. See PROJECT_STATE.md for verified capabilities.
 
 The features described in this README represent the intended product scope and development roadmap. They should not be interpreted as already implemented or validated functionality.
 

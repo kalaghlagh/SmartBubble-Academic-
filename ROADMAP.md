@@ -1,7 +1,7 @@
 # Delivery sequence
 
 1. Windows foundation with working shell, local persistence, tests, documented limits and CI.
-2. Provider manager and Research Brain core after explicit approval. Test secure routing, consent and cancellation.
+2. Provider manager and Research Brain core implemented. Live provider qualification remains separate from offline tests.
 3. Document intelligence after validating PaddleOCR-VL 1.8 on the target platform.
 4. Library indexing, retrieval and grounding.
 5. Shared editor, pagination and interchange testing.
