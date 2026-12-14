@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en" class="dark" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07 · Settings — Smart Bubble Academic Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-accent': '#38BDF8',
+        'ai-accent': '#8B5CF6',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-primary': '#00668A',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#6D3BD7',
+        'light-on-secondary': '#FFFFFF',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container': '#283044',
+        'dark-surface-container-high': '#334155',
+        'dark-on-surface-variant': '#A3ABC4',
+        'dark-primary': '#38BDF8',
+        'dark-on-primary': '#001E2C',
+        'dark-secondary': '#8B5CF6',
+        'dark-on-secondary': '#130036',
+        'dark-outline': '#3F465C',
+        'dark-outline-variant': '#263143',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP APPLICATION BAR -->
+  <header class="h-11 shrink-0 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md min-w-0">
+      <button type="button" aria-label="Toggle navigation sidebar" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+      </button>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-headline text-label-sm font-bold">SB</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Smart Bubble</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Settings</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm shrink-0">
+      <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined text-[14px] text-ai-accent" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Orchestrator: Claude 3.7 Sonnet</span>
+      </div>
+      <button type="button" aria-label="Toggle light or dark theme" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">contrast</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex min-h-0">
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="w-52 shrink-0 bg-light-surface dark:bg-dark-surface border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-sm">
+      <nav aria-label="Primary workspace navigation" class="flex flex-col gap-1">
+        <a href="../01-research-brain/ResearchBrain.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Brain</span>
+        </a>
+        <a href="../02-academic-agent/AcademicAgent.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Agent</span>
+        </a>
+        <a href="../03-thesis-projects/ThesisBuilderProjects.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Thesis Builder</span>
+        </a>
+        <a href="../05-reformatting/ReformattingWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">document_scanner</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reformatting</span>
+        </a>
+        <a href="../06-library/AcademicLibrary.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_library</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Library</span>
+        </a>
+        <a href="../07-settings/Settings.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+      <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+        <span class="w-7 h-7 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high inline-flex items-center justify-center font-label text-label-sm">NM</span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm truncate">Dr. N. El-Mansouri</p>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">PhD Researcher</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SETTINGS CONTENT -->
+    <main class="flex-1 overflow-y-auto p-gutter-xl">
+      <div class="max-w-4xl mx-auto flex flex-col gap-gutter-xl">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg">Application Settings</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Configure language, AI orchestrator, PaddleOCR-VL 1.8 models, academic preferences, and local privacy.</p>
+        </div>
+
+        <!-- 1. GENERAL -->
+        <section class="p-gutter-lg rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">General</h2>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Interface Language</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>English (LTR)</option>
+                <option>Français (LTR)</option>
+                <option>العربية (RTL)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Theme</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>Dark Academic (#0F172A)</option>
+                <option>Light Paper (#F8FAFC)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Workspace Storage Location</span>
+              <input type="text" value="D:\AcademicStudio\Workspaces" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-mono text-mono-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Autosave &amp; Startup</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>Every 30 seconds · Reopen last workspace</option>
+                <option>Every 60 seconds · Open Thesis Projects</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. AI PROVIDERS -->
+        <section class="p-gutter-lg rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">AI Providers (Central Orchestrator)</h2>
+            <button type="button" class="px-2.5 py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">+ Add Provider</button>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Default AI Provider</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>Anthropic · Claude 3.7 Sonnet</option>
+                <option>OpenAI · GPT-4.1</option>
+                <option>Local · Ollama Qwen 2.5 14B</option>
+              </select>
+            </label>
+            <div class="flex items-end gap-gutter-sm">
+              <label class="flex-1 flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">API Key (Encrypted DPAPI)</span>
+                <input type="password" value="sk-ant-••••••••••••••••" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-mono text-mono-sm">
+              </label>
+              <button type="button" class="px-gutter-md py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-success">Test OK</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DOCUMENT INTELLIGENCE (PADDLEOCR-VL 1.8) -->
+        <section class="p-gutter-lg rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Document Intelligence · PaddleOCR-VL 1.8</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Installed (3.4 GB)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Compute Device</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>CUDA GPU (RTX 4070)</option>
+                <option>CPU (AVX-512)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Extraction Languages</span>
+              <input type="text" value="EN, FR, AR" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-mono text-mono-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Processing Quality</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>High Precision (300 DPI)</option>
+                <option>Balanced</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. ACADEMIC PREFERENCES & 5. PRIVACY/STORAGE -->
+        <div class="grid grid-cols-2 gap-gutter-lg">
+          <section class="p-gutter-lg rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">Academic Preferences</h2>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Academic Level &amp; Citation Style</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>PhD Candidate · APA 7th Edition</option>
+                <option>Professor · IEEE</option>
+                <option>Master · Chicago 17th</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Academic Writing Style</span>
+              <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+                <option>Formal Empirical (IEEE / Nature)</option>
+                <option>Humanities Analytical</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="p-gutter-lg rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">Privacy &amp; Storage</h2>
+            <label class="flex items-center justify-between py-1">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Strict Offline Mode (Local AI + OCR only)</span>
+              <input type="checkbox" class="rounded-sm text-primary-accent">
+            </label>
+            <label class="flex items-center justify-between py-1">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm">Local Vector Knowledge Index (1.2 GB)</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Encrypted</span>
+            </label>
+            <div class="flex items-center gap-gutter-sm pt-1">
+              <button type="button" class="px-gutter-md py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm">Clear Cache</button>
+              <button type="button" class="px-gutter-md py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm">Backup Workspace</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MINIMAL STATUS BAR -->
+  <footer class="h-7 shrink-0 bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between">
+    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Smart Bubble Academic Studio v2.4 · WPF + WebView2</span>
+    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Settings Saved</span>
+  </footer>
+
+
+
+</body></html>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SmartBubble.Application/SmartBubble.Application.csproj" />
+    <ProjectReference Include="../SmartBubble.Infrastructure/SmartBubble.Infrastructure.csproj" />
+    <ProjectReference Include="../SmartBubble.Documents/SmartBubble.Documents.csproj" />
+    <ProjectReference Include="../SmartBubble.IPC/SmartBubble.IPC.csproj" />
+    <ProjectReference Include="../SmartBubble.AI/SmartBubble.AI.csproj" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
+  </ItemGroup>
+</Project>

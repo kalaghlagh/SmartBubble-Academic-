@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en" class="dark" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 · Thesis Builder Projects — Smart Bubble Academic Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-accent': '#38BDF8',
+        'ai-accent': '#8B5CF6',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-primary': '#00668A',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#6D3BD7',
+        'light-on-secondary': '#FFFFFF',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container': '#283044',
+        'dark-surface-container-high': '#334155',
+        'dark-on-surface-variant': '#A3ABC4',
+        'dark-primary': '#38BDF8',
+        'dark-on-primary': '#001E2C',
+        'dark-secondary': '#8B5CF6',
+        'dark-on-secondary': '#130036',
+        'dark-outline': '#3F465C',
+        'dark-outline-variant': '#263143',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP APPLICATION BAR -->
+  <header class="h-11 shrink-0 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md min-w-0">
+      <button type="button" aria-label="Toggle navigation sidebar" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+      </button>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-headline text-label-sm font-bold">SB</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Smart Bubble</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Academic Studio</span>
+      </div>
+      <div class="h-4 w-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <span class="material-symbols-outlined text-[16px] text-primary-accent" aria-hidden="true">folder_special</span>
+        <select aria-label="Active project" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-sm py-0.5 pl-2 pr-6 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+          <option>PhD · Neural-Symbolic Document AI</option>
+          <option>Master · Arabic OCR Benchmark</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex-1 max-w-md">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[16px] absolute left-2.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Global search across sources, thesis, citations (Ctrl+K)" class="w-full pl-8 pr-3 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+      </div>
+    </div>
+    <div class="flex items-center gap-gutter-sm shrink-0">
+      <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined text-[14px] text-ai-accent" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Claude 3.7 Sonnet</span>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="w-2 h-2 rounded-full bg-success"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Online</span>
+      </div>
+      <button type="button" aria-label="Toggle light or dark theme" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">contrast</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex min-h-0">
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="w-52 shrink-0 bg-light-surface dark:bg-dark-surface border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-sm">
+      <nav aria-label="Primary workspace navigation" class="flex flex-col gap-1">
+        <a href="../01-research-brain/ResearchBrain.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Brain</span>
+        </a>
+        <a href="../02-academic-agent/AcademicAgent.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Agent</span>
+        </a>
+        <a href="../03-thesis-projects/ThesisBuilderProjects.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Thesis Builder</span>
+        </a>
+        <a href="../05-reformatting/ReformattingWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">document_scanner</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reformatting</span>
+        </a>
+        <a href="../06-library/AcademicLibrary.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_library</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Library</span>
+        </a>
+        <a href="../07-settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+      <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+        <span class="w-7 h-7 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center font-label text-label-sm">NM</span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate">Dr. N. El-Mansouri</p>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">PhD Researcher</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT: PROJECTS TABLE + NEW THESIS PANEL -->
+    <main class="flex-1 grid grid-cols-12 min-w-0">
+      <!-- LEFT: THESIS PROJECTS LIST -->
+      <section aria-label="Thesis projects" class="col-span-7 border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Thesis Builder Projects</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Manage Bachelor, Master, and PhD manuscripts with university templates.</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <a href="../04-thesis-workspace/ThesisBuilderWorkspace.html" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit_document</span>
+              <span>Continue Thesis</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="flex items-center gap-gutter-sm">
+          <input type="search" placeholder="Search thesis projects by title, university, or supervisor..." class="flex-1 px-gutter-md py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+          <select aria-label="Filter by degree" class="px-gutter-md py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+            <option>All Degrees</option>
+            <option>PhD</option>
+            <option>Master</option>
+            <option>Bachelor</option>
+          </select>
+        </div>
+
+        <!-- Projects Table -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Thesis Title</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Degree</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Progress</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Modified</span></th>
+                <th scope="col" class="px-gutter-md py-gutter-sm text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <tr class="bg-light-surface-container dark:bg-dark-surface-container">
+                <td class="px-gutter-md py-gutter-md">
+                  <a href="../04-thesis-workspace/ThesisBuilderWorkspace.html" class="font-label text-label-lg text-primary-accent hover:underline block">Neural-Symbolic Reasoning in Low-Resource Corpus Extraction</a>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">MIT EECS · EN · 86 pages</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant">PhD</span></td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-2">
+                    <div class="w-16 h-1.5 rounded-full bg-light-surface dark:bg-dark-surface overflow-hidden"><div class="h-full w-3/4 bg-success"></div></div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">74%</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 14, 14:02</span></td>
+                <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                  <button type="button" title="Rename" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span></button>
+                  <button type="button" title="Duplicate" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+                  <button type="button" title="Archive" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">archive</span></button>
+                  <button type="button" title="Delete" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface block">Benchmarking Arabic Historical Manuscript OCR</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sorbonne Université · FR/AR · 62 pages</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container">Master</span></td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-2">
+                    <div class="w-16 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden"><div class="h-full w-full bg-success"></div></div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">100%</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nov 28, 09:15</span></td>
+                <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                  <button type="button" title="Rename" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span></button>
+                  <button type="button" title="Duplicate" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+                  <button type="button" title="Archive" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">archive</span></button>
+                  <button type="button" title="Delete" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface block">Automated Citation Graph Validation for LaTeX</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">TU Delft · EN · 34 pages</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="label-sm" class="font-label text-label-sm px-2 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container">Bachelor</span></td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex items-center gap-2">
+                    <div class="w-16 h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden"><div class="h-full w-2/5 bg-primary-accent"></div></div>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">41%</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Oct 19, 17:40</span></td>
+                <td class="px-gutter-md py-gutter-md text-right whitespace-nowrap">
+                  <button type="button" title="Rename" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span></button>
+                  <button type="button" title="Duplicate" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span></button>
+                  <button type="button" title="Archive" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">archive</span></button>
+                  <button type="button" title="Delete" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RIGHT: NEW THESIS CONFIGURATION PANEL (All 13 fields + Blank/Outline choice) -->
+      <aside aria-label="New Thesis dialog" class="col-span-5 bg-light-surface dark:bg-dark-surface p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">New Thesis</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Configure academic metadata, university template, and starting outline.</p>
+          </div>
+          <span class="material-symbols-outlined text-[20px] text-primary-accent" aria-hidden="true">add_circle</span>
+        </div>
+
+        <!-- Starting Mode -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="p-gutter-sm rounded border border-primary-accent bg-light-surface-container dark:bg-dark-surface-container cursor-pointer flex items-start gap-2">
+            <input type="radio" name="startMode" checked class="mt-0.5 text-primary-accent">
+            <div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg block">Research Brain Outline</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Import Ch. 1–5 structure</span>
+            </div>
+          </label>
+          <label class="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer flex items-start gap-2">
+            <input type="radio" name="startMode" class="mt-0.5 text-primary-accent">
+            <div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg block">Blank Thesis</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Standard front matter only</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- 13 Metadata Fields in compact 2-column grid -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="col-span-2 flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Title</span>
+            <input type="text" value="Multimodal Document Reconstruction for Multilingual Archives" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="col-span-2 flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Subtitle</span>
+            <input type="text" placeholder="Optional subtitle" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Student Name</span>
+            <input type="text" value="Nadia El-Mansouri" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Degree</span>
+            <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+              <option selected>PhD</option>
+              <option>Master</option>
+              <option>Bachelor</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Specialization</span>
+            <input type="text" value="Document AI &amp; NLP" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">University</span>
+            <input type="text" value="Massachusetts Institute of Technology" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Faculty</span>
+            <input type="text" value="School of Engineering" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Department</span>
+            <input type="text" value="EECS" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Supervisor</span>
+            <input type="text" value="Prof. Henri Dubois" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Academic Year</span>
+            <input type="text" value="2026–2027" class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-mono text-mono-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Language</span>
+            <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+              <option>English (LTR)</option>
+              <option>Français (LTR)</option>
+              <option>العربية (RTL)</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">University Template</span>
+            <select class="px-2.5 py-1.5 rounded bg-light-background dark:bg-dark-background border border-light-outline dark:border-dark-outline font-body text-body-sm">
+              <option>MIT EECS Doctoral (.dotx)</option>
+              <option>Sorbonne PhD Standard</option>
+              <option>IEEE / Springer Thesis</option>
+            </select>
+          </label>
+          <div class="col-span-2 flex items-center justify-between p-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">University Logo (SVG/PNG)</span>
+            <button type="button" class="px-2.5 py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-sm">Upload Crest</button>
+          </div>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-end gap-gutter-sm">
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Create Thesis Project</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MINIMAL STATUS BAR -->
+  <footer class="h-7 shrink-0 bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between">
+    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">3 Thesis Projects · Local Sync Active</span>
+    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Templates Verified</span>
+  </footer>
+
+
+
+</body></html>

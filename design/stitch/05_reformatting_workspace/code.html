@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en" class="dark" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Reformatting Workspace — Smart Bubble Academic Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-accent': '#38BDF8',
+        'ai-accent': '#8B5CF6',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-primary': '#00668A',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#6D3BD7',
+        'light-on-secondary': '#FFFFFF',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container': '#283044',
+        'dark-surface-container-high': '#334155',
+        'dark-on-surface-variant': '#A3ABC4',
+        'dark-primary': '#38BDF8',
+        'dark-on-primary': '#001E2C',
+        'dark-secondary': '#8B5CF6',
+        'dark-on-secondary': '#130036',
+        'dark-outline': '#3F465C',
+        'dark-outline-variant': '#263143',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP APPLICATION BAR -->
+  <header class="h-11 shrink-0 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md min-w-0">
+      <button type="button" aria-label="Toggle navigation sidebar" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+      </button>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-headline text-label-sm font-bold">SB</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Smart Bubble</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Reformatting</span>
+      </div>
+      <div class="h-4 w-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface truncate">Benali_Moreau_2024_Scanned.pdf (Original Preserved)</span>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm shrink-0">
+      <button type="button" class="px-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm">Compare Changes</button>
+      <button type="button" class="px-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm">Export PDF</button>
+      <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-gutter-md py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Export DOCX</span>
+      </button>
+      <button type="button" aria-label="Toggle light or dark theme" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">contrast</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex min-h-0">
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="w-52 shrink-0 bg-light-surface dark:bg-dark-surface border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-sm">
+      <nav aria-label="Primary workspace navigation" class="flex flex-col gap-1">
+        <a href="../01-research-brain/ResearchBrain.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Brain</span>
+        </a>
+        <a href="../02-academic-agent/AcademicAgent.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Agent</span>
+        </a>
+        <a href="../03-thesis-projects/ThesisBuilderProjects.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Thesis Builder</span>
+        </a>
+        <a href="../05-reformatting/ReformattingWorkspace.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">document_scanner</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reformatting</span>
+        </a>
+        <a href="../06-library/AcademicLibrary.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_library</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Library</span>
+        </a>
+        <a href="../07-settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+      <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+        <span class="w-7 h-7 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high inline-flex items-center justify-center font-label text-label-sm">NM</span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm truncate">Dr. N. El-Mansouri</p>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">PhD Researcher</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3-PANEL REFORMATTING WORKSPACE -->
+    <main class="flex-1 grid grid-cols-12 min-w-0">
+      <!-- LEFT PANEL: IMPORTED DOCUMENT, THUMBNAILS, STRUCTURE -->
+      <section aria-label="Document pages and structure" class="col-span-2 border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex flex-col min-w-0 p-gutter-sm gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h1 data-design-text-token="label-lg" class="font-label text-label-lg">Pages (18)</h1>
+          <button type="button" class="px-1.5 py-0.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">Import</button>
+        </div>
+
+        <!-- Page Thumbnails with selection -->
+        <div class="flex-1 overflow-y-auto flex flex-col gap-gutter-sm">
+          <label class="p-gutter-sm rounded border border-primary-accent bg-light-surface-container dark:bg-dark-surface-container cursor-pointer flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <input type="checkbox" checked class="rounded-sm text-primary-accent">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Page 6</span>
+              <span class="w-2 h-2 rounded-full bg-warning" title="Low confidence block"></span>
+            </div>
+            <div class="h-20 rounded-sm bg-light-surface dark:bg-dark-background border border-light-outline-variant dark:border-dark-outline-variant p-1.5 text-[8px] text-light-on-surface-variant dark:text-dark-on-surface-variant overflow-hidden">
+              Table 2 · Cross-Script TEDS · Equation (4)
+            </div>
+          </label>
+
+          <label class="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <input type="checkbox" checked class="rounded-sm text-primary-accent">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">Page 7</span>
+              <span class="w-2 h-2 rounded-full bg-success"></span>
+            </div>
+            <div class="h-20 rounded-sm bg-light-surface dark:bg-dark-background border border-light-outline-variant dark:border-dark-outline-variant p-1.5 text-[8px] text-light-on-surface-variant dark:text-dark-on-surface-variant overflow-hidden">
+              Section 3.2 · Experimental Setup
+            </div>
+          </label>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase block mb-1">Structure</span>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">18/18 Pages Extracted</p>
+        </div>
+      </section>
+
+      <!-- CENTER: VIEW MODES + FORMATTING TOOLBAR + SIDE-BY-SIDE COMPARISON -->
+      <section aria-label="Document reconstruction canvas" class="col-span-7 border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col min-w-0 bg-light-background dark:bg-dark-background">
+        <!-- View Mode Tabs & Toolbar -->
+        <div class="px-gutter-md py-1.5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-gutter-sm">
+          <div class="inline-flex rounded bg-light-surface-container dark:bg-dark-surface-container p-0.5 border border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" class="px-2.5 py-1 rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Original</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Editable</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm font-label text-label-sm bg-light-surface dark:bg-dark-surface text-primary-accent font-medium">Side-by-Side</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" class="px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">Preserve Formatting</button>
+            <button type="button" class="px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">Apply Template</button>
+            <button type="button" class="px-2 py-1 rounded bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-sm">Reconstruct</button>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Workspace -->
+        <div class="flex-1 grid grid-cols-2 gap-gutter-md p-gutter-md overflow-y-auto">
+          <!-- Left: Original Scanned Page with OCR Bounding Boxes -->
+          <div class="bg-light-surface text-light-on-surface border border-light-outline-variant rounded-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-light-outline-variant pb-1">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">ORIGINAL SCAN · PAGE 6 (300 DPI)</span>
+              <span class="font-mono text-mono-sm text-light-primary">Read-only</span>
+            </div>
+            <div class="p-2 border border-primary-accent rounded-sm bg-light-surface-container">
+              <span class="font-mono text-mono-sm text-light-primary block">H2 · 99.4%</span>
+              <p class="font-headline text-headline-md">3.1 Cross-Script Table Evaluation</p>
+            </div>
+            <div class="p-2 border border-warning rounded-sm bg-light-surface-container">
+              <span class="font-mono text-mono-sm text-light-on-surface block">EQUATION · 78.2% (Low Confidence)</span>
+              <p class="font-mono text-body-sm">TEDS(T_a, T_b) = 1 - EditDist(T_a, T_b) / max(|T_a|, |T_b|)</p>
+            </div>
+            <div class="p-2 border border-success rounded-sm">
+              <span class="font-mono text-mono-sm text-light-primary block">TABLE 2 · 98.1%</span>
+              <p class="font-body text-body-sm">3 columns × 4 rows detected</p>
+            </div>
+          </div>
+
+          <!-- Right: Editable Reconstructed Document -->
+          <div class="bg-light-surface text-light-on-surface border border-primary-accent rounded-sm p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-light-outline-variant pb-1">
+              <span class="font-mono text-mono-sm text-light-primary">EDITABLE RECONSTRUCTION · DOCX</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">Template: MIT EECS</span>
+            </div>
+            <h2 class="font-headline text-headline-md" contenteditable="true">3.1 Cross-Script Table Evaluation</h2>
+            <p class="font-body text-body-md leading-relaxed" contenteditable="true">
+              We evaluate bidirectional table reconstruction using Tree-Edit-Distance-based Similarity (TEDS):
+            </p>
+            <div class="p-gutter-sm rounded bg-light-surface-container border border-warning font-mono text-mono-sm">
+              TEDS(T_a, T_b) = 1 − EditDist(T_a, T_b) / max(|T_a|, |T_b|)
+            </div>
+            <table class="w-full text-left border-collapse border border-light-outline-variant text-body-sm">
+              <thead class="bg-light-surface-container">
+                <tr>
+                  <th class="p-1.5 border border-light-outline-variant">Script</th>
+                  <th class="p-1.5 border border-light-outline-variant">Precision</th>
+                  <th class="p-1.5 border border-light-outline-variant">TEDS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-1.5 border border-light-outline-variant">Arabic + Latin</td>
+                  <td class="p-1.5 border border-light-outline-variant font-mono tabular-nums">96.2%</td>
+                  <td class="p-1.5 border border-light-outline-variant font-mono tabular-nums">93.4%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: PADDLEOCR-VL 1.8 INSPECTOR -->
+      <aside aria-label="PaddleOCR-VL 1.8 Inspector" class="col-span-3 bg-light-surface dark:bg-dark-surface p-gutter-md overflow-y-auto flex flex-col gap-gutter-md">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md">PaddleOCR-VL 1.8</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">96.8% Avg</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">12 Text · 1 Table · 1 Equation · 2 Headings</p>
+        </div>
+
+        <!-- Low-Confidence Warning -->
+        <div class="p-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border border-warning flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-warning">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">1 Low-Confidence Block (78.2%)</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Equation (4) subscript &#39;b&#39; vs &#39;6&#39; needs verification.</p>
+        </div>
+
+        <!-- Selected Block Properties -->
+        <div class="p-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Selected Block</span>
+          <div class="flex justify-between text-body-sm"><span>Type:</span><span class="font-mono text-mono-sm">Equation</span></div>
+          <div class="flex justify-between text-body-sm"><span>Reading Order:</span><span class="font-mono text-mono-sm">#4</span></div>
+          <div class="flex justify-between text-body-sm"><span>Layout Validation:</span><span class="font-mono text-mono-sm text-success">Passed</span></div>
+        </div>
+
+        <!-- Block Actions -->
+        <div class="flex flex-col gap-1.5">
+          <button type="button" class="w-full px-gutter-md py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-left">Edit Selected Content</button>
+          <button type="button" class="w-full px-gutter-md py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-left">Replace Text</button>
+          <button type="button" class="w-full px-gutter-md py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-left">Translate (EN / FR / AR)</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MINIMAL STATUS BAR -->
+  <footer class="h-7 shrink-0 bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between">
+    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Original PDF Preserved · Reading Order Verified</span>
+    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">PaddleOCR-VL 1.8 · GPU Accelerated</span>
+  </footer>
+
+
+
+</body></html>

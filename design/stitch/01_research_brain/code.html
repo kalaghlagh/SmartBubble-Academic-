@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="en" class="dark" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 · Research Brain — Smart Bubble Academic Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-accent': '#38BDF8',
+        'ai-accent': '#8B5CF6',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'error': '#EF4444',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-primary': '#00668A',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#6D3BD7',
+        'light-on-secondary': '#FFFFFF',
+        'light-outline': '#CBD5E1',
+        'light-outline-variant': '#E2E8F0',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#1E293B',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container': '#283044',
+        'dark-surface-container-high': '#334155',
+        'dark-on-surface-variant': '#A3ABC4',
+        'dark-primary': '#38BDF8',
+        'dark-on-primary': '#001E2C',
+        'dark-secondary': '#8B5CF6',
+        'dark-on-secondary': '#130036',
+        'dark-outline': '#3F465C',
+        'dark-outline-variant': '#263143',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'panel-pad': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-toggle': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-toggle': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] flex flex-col bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- TOP APPLICATION BAR -->
+  <header class="h-11 shrink-0 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md min-w-0">
+      <button type="button" aria-label="Toggle navigation sidebar" onclick="document.getElementById(&#39;app-sidebar&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+      </button>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <span class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-headline text-label-sm font-bold">SB</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Smart Bubble</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-1.5 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">Academic Studio</span>
+      </div>
+      <div class="h-4 w-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <span class="material-symbols-outlined text-[16px] text-primary-accent" aria-hidden="true">folder_special</span>
+        <select aria-label="Active project" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-sm py-0.5 pl-2 pr-6 font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-primary-accent focus-visible:ring-2 focus-visible:ring-primary-accent">
+          <option>PhD · Neural-Symbolic Document AI</option>
+          <option>Course · Computational Linguistics 402</option>
+          <option>Grant · Horizon Europe OCR Corpus</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex-1 max-w-md">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-[16px] absolute left-2.5 text-light-on-surface-variant dark:text-dark-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Global search across sources, thesis, citations (Ctrl+K)" class="w-full pl-8 pr-3 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:border-primary-accent focus-visible:ring-2 focus-visible:ring-primary-accent">
+      </div>
+    </div>
+
+    <div class="flex items-center gap-gutter-sm shrink-0">
+      <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined text-[14px] text-primary-accent" aria-hidden="true">sync</span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Tasks: 2/3</span>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="material-symbols-outlined text-[14px] text-ai-accent" aria-hidden="true">auto_awesome</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Claude 3.7 Sonnet</span>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+        <span class="w-2 h-2 rounded-full bg-success"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Online</span>
+      </div>
+      <button type="button" aria-label="Toggle RTL layout" onclick="document.documentElement.dir = document.documentElement.dir === &#39;rtl&#39; ? &#39;ltr&#39; : &#39;rtl&#39;" class="px-2 py-1 rounded-sm border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">LTR/RTL</button>
+      <button type="button" aria-label="Toggle light or dark theme" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[17px]" aria-hidden="true">contrast</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE BODY -->
+  <div class="flex-1 flex min-h-0">
+    <!-- COLLAPSIBLE LEFT NAVIGATION SIDEBAR -->
+    <aside id="app-sidebar" class="w-52 shrink-0 bg-light-surface dark:bg-dark-surface border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-sm">
+      <nav aria-label="Primary workspace navigation" class="flex flex-col gap-1">
+        <a href="../01-research-brain/ResearchBrain.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Research Brain</span>
+        </a>
+        <a href="../02-academic-agent/AcademicAgent.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Agent</span>
+        </a>
+        <a href="../03-thesis-projects/ThesisBuilderProjects.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Thesis Builder</span>
+        </a>
+        <a href="../05-reformatting/ReformattingWorkspace.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">document_scanner</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reformatting</span>
+        </a>
+        <a href="../06-library/AcademicLibrary.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_library</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Library</span>
+        </a>
+        <a href="../07-settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+        <span class="w-7 h-7 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center font-label text-label-sm">NM</span>
+        <div class="min-w-0">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate">Dr. N. El-Mansouri</p>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">PhD Researcher</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN 3-PANEL RESIZABLE WORKSPACE -->
+    <main class="flex-1 grid grid-cols-12 min-w-0">
+      <!-- LEFT PANEL: SOURCES -->
+      <section aria-label="Sources" class="col-span-3 border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex flex-col min-w-0">
+        <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Sources (14)</h1>
+            <div class="flex items-center gap-1">
+              <button type="button" title="Add local files" class="p-1 rounded hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+              </button>
+              <button type="button" title="Add scientific articles" class="p-1 rounded hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">article</span>
+              </button>
+              <button type="button" title="Import DOI or URL" class="px-2 py-0.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add_link</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">DOI/URL</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-xs">
+            <input type="search" placeholder="Filter sources..." class="flex-1 px-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant">
+            <select aria-label="Filter by subject" class="px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <option>All Subjects</option>
+              <option>Document AI</option>
+              <option>Multilingual OCR</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SOURCE LIST -->
+        <div class="flex-1 overflow-y-auto divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          <label class="flex items-start gap-gutter-sm p-gutter-md bg-light-surface-container dark:bg-dark-surface-container cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-primary-accent">
+            <div class="min-w-0 flex-1">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">LayoutLMv3: Pre-training for Document AI</p>
+              <div class="flex items-center justify-between mt-1">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Huang et al., 2023 · 14 pp.</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Indexed</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-gutter-sm p-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-primary-accent">
+            <div class="min-w-0 flex-1">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">PaddleOCR-VL: Multilingual Layout Parsing</p>
+              <div class="flex items-center justify-between mt-1">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Chen et al., 2025 · 22 pp.</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Indexed</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-gutter-sm p-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer">
+            <input type="checkbox" checked class="mt-0.5 rounded-sm border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-primary-accent">
+            <div class="min-w-0 flex-1">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Arabic-French-English Cross-Script Retrieval</p>
+              <div class="flex items-center justify-between mt-1">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Benali &amp; Moreau, 2024 · 18 pp.</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-accent">OCR 98.4%</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-gutter-sm p-gutter-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container cursor-pointer">
+            <input type="checkbox" class="mt-0.5 rounded-sm border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-primary-accent">
+            <div class="min-w-0 flex-1">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Table Structure Recognition Survey (2024)</p>
+              <div class="flex items-center justify-between mt-1">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">DOI 10.1145/3581641</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning">Extracting 64%</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- COMPACT SOURCE PREVIEW -->
+        <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+          <div class="flex items-center justify-between mb-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-accent uppercase">Source Preview</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">p. 4 / 14</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-3">
+            &#34;Unified text-image masking aligns 2D bounding boxes with subword embeddings, achieving 95.4 F1 on DocVQA...&#34;
+          </p>
+        </div>
+      </section>
+
+      <!-- CENTER PANEL: RESEARCH CONVERSATION -->
+      <section aria-label="Research conversation" class="col-span-6 border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col min-w-0 bg-light-background dark:bg-dark-background">
+        <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Research Conversation</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-primary-accent">3 active sources</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <select aria-label="Subject scope" class="px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <option>Subject: Multilingual Document AI</option>
+              <option>Subject: Table Extraction</option>
+            </select>
+            <button type="button" class="px-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">New Thread</button>
+          </div>
+        </div>
+
+        <!-- CONVERSATION THREAD -->
+        <div class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- User prompt -->
+          <div class="self-end max-w-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+              Compare table-cell boundary accuracy across the three selected papers, especially for mixed Arabic/Latin academic PDFs.
+            </p>
+          </div>
+
+          <!-- Source-grounded AI response -->
+          <article class="flex flex-col gap-gutter-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-lg">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[16px] text-ai-accent" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-accent">Source-Grounded Synthesis</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" class="px-2 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Cite</button>
+                <button type="button" class="px-2 py-0.5 rounded-sm bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Send to Thesis</button>
+              </div>
+            </div>
+
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+              Across the selected corpus, vision-language layout parsers outperform token-only baselines on bidirectional (RTL/LTR) tables. PaddleOCR-VL achieves <strong class="font-semibold">96.8% TEDS</strong> on mixed-script tables by preserving visual cell coordinates prior to text decoding
+              <button type="button" class="inline-flex items-center px-1.5 py-0.2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-primary-accent font-mono text-mono-sm mx-0.5">[2, p. 9]</button>,
+              whereas LayoutLMv3 drops 6.2 points when Arabic diacritics split bounding boxes
+              <button type="button" class="inline-flex items-center px-1.5 py-0.2 rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-primary-accent font-mono text-mono-sm mx-0.5">[1, p. 11]</button>.
+            </p>
+
+            <!-- COMPARISON TABLE (copied from Component Kit table-standard) -->
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Study</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Architecture</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">RTL TEDS</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm"><span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Citation</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="body-sm" class="font-body text-body-sm">Huang et al. (2023)</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="body-sm" class="font-body text-body-sm">Multimodal Transformer</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">89.1%</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-accent">[1] p. 11</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="body-sm" class="font-body text-body-sm">Chen et al. (2025)</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="body-sm" class="font-body text-body-sm">PaddleOCR-VL 1.8</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">96.8%</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-accent">[2] p. 9</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="body-sm" class="font-body text-body-sm">Benali &amp; Moreau (2024)</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="body-sm" class="font-body text-body-sm">Bi-Script Graph Parser</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">93.4%</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-accent">[3] p. 6</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Follow-up suggestions -->
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:border-primary-accent">Draft Chapter 2 methodology paragraph</button>
+              <button type="button" class="px-2.5 py-1 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:border-primary-accent">Identify dataset limitations</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- MULTILINE COMPOSER -->
+        <div class="p-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+          <div class="rounded border border-light-outline dark:border-dark-outline bg-light-background dark:bg-dark-background p-gutter-sm flex flex-col gap-gutter-sm">
+            <textarea rows="2" placeholder="Ask a source-grounded question, request a comparison, or plan research..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 resize-none"></textarea>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strict citations: ON</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">stop_circle</span>
+                  <span>Stop</span>
+                </button>
+                <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1 px-gutter-md py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Ask Sources</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: ACADEMIC STUDIO -->
+      <aside aria-label="Academic Studio" class="col-span-3 bg-light-surface dark:bg-dark-surface flex flex-col min-w-0">
+        <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Academic Studio</h2>
+            <span class="material-symbols-outlined text-[16px] text-ai-accent" aria-hidden="true">science</span>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Target Academic Subject</span>
+            <select class="w-full px-2.5 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+              <option>Multilingual Document AI</option>
+              <option>Neural-Symbolic Parsing</option>
+              <option>Arabic OCR Benchmarks</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- COMPACT 10-TOOL ACTION GRID -->
+        <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">school</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Learn</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">summarize</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Summarize</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-ai-accent" aria-hidden="true">library_books</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Literature Review</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-ai-accent" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Research Outline</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">compare</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Compare Studies</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-ai-accent" aria-hidden="true">troubleshoot</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Gap Analysis</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">hub</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Mind Map</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">style</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Flashcards</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">quiz</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Quiz &amp; Exam</span>
+            </button>
+            <button type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant hover:border-primary-accent text-left">
+              <span class="material-symbols-outlined text-[15px] text-primary-accent" aria-hidden="true">co_present</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Teaching Materials</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GENERATED ARTIFACTS RESULTS AREA -->
+        <div class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Generated Artifacts (3)</span>
+          </div>
+
+          <div class="p-gutter-md rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Research Gap Analysis</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">Ready</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              3 under-explored benchmarks identified for Arabic-French mathematical tables.
+            </p>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" class="font-label text-label-sm text-primary-accent hover:underline">Open in Thesis</button>
+              <button type="button" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:underline">Export MD</button>
+            </div>
+          </div>
+
+          <div class="p-gutter-md rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Ch. 2 Literature Outline</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">14 refs</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              4-section hierarchical structure ready for Thesis Builder import.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MINIMAL STATUS BAR -->
+  <footer class="h-7 shrink-0 bg-light-surface dark:bg-dark-surface border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-md flex items-center justify-between">
+    <div class="flex items-center gap-gutter-md">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Index synced · 14/14 vectors</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">APA 7th</span>
+    </div>
+    <div class="flex items-center gap-gutter-md">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">EN · FR · AR Ready</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success">PaddleOCR-VL 1.8</span>
+    </div>
+  </footer>
+
+
+
+</body></html>

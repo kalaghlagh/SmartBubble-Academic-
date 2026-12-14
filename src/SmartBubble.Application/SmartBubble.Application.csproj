@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../SmartBubble.Domain/SmartBubble.Domain.csproj" />
+
+  </ItemGroup>
+</Project>
