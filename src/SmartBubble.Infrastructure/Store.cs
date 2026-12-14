@@ -7,14 +7,14 @@ using System.IO.Compression;
 
 namespace SmartBubble.Infrastructure;
 
-public sealed class Store : IStore
+public sealed partial class Store : IStore, IResearchStore
 {
     readonly string root;
     readonly string connection;
     public Store(string root)
     {
         this.root = Directory.CreateDirectory(root).FullName;
-        connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(root, "studio.db"), Pooling = false }.ToString();
+        connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(root, "studio.db"), Pooling = false, ForeignKeys=true }.ToString();
         using var db = Open();
         using var tx = db.BeginTransaction();
         using var cmd = db.CreateCommand();
@@ -31,8 +31,17 @@ public sealed class Store : IStore
                 cmd.ExecuteNonQuery();
                 break;
             case 1: break;
+            case 2: tx.Commit(); return;
             default: throw new InvalidDataException("Unsupported database version");
         }
+        cmd.CommandText = """
+            CREATE TABLE chats(id TEXT PRIMARY KEY, project TEXT NOT NULL,subject TEXT NOT NULL,title TEXT NOT NULL);
+            CREATE INDEX scope ON chats(project,subject);
+            CREATE TABLE turns(seq INTEGER PRIMARY KEY,id TEXT UNIQUE,chat TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,payload TEXT NOT NULL);
+            CREATE INDEX history ON turns(chat,seq);
+            PRAGMA user_version=2;
+            """;
+        cmd.ExecuteNonQuery();
         tx.Commit();
     }
     SqliteConnection Open()
@@ -173,6 +182,7 @@ public sealed class Store : IStore
 public sealed class Vault(string root) : ICredentialVault
 {
     string Key(Guid provider) => Path.Combine(root, provider + ".key");
+    public void Remove(Guid provider) => File.Delete(Key(provider));
     public void Save(Guid provider, byte[] secret) => File.WriteAllBytes(Key(provider),
         ProtectedData.Protect(secret, provider.ToByteArray(), DataProtectionScope.CurrentUser));
     public byte[] Read(Guid provider) => ProtectedData.Unprotect(File.ReadAllBytes(Key(provider)),

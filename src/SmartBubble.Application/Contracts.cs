@@ -13,8 +13,11 @@ public interface IStore
     Task<string> VerifiedCopyAsync(Source source, CancellationToken token);
 }
 
-public interface IProviderManager
+public interface IProviderManager : IModelCatalog
 {
+    Provider Save(Provider profile,string? replaceKey=null,bool forget=false);
+    void Remove(Guid id);
+    Task<Outcome> Generate(Generation request,Action<string> append,Approve approve,CancellationToken token);
     bool Available { get; }
     Task<string> RequestAsync(string prompt, CloudConsent? consent, CancellationToken token);
 }
@@ -23,4 +26,5 @@ public interface ICredentialVault
 {
     void Save(Guid provider, byte[] secret);
     byte[] Read(Guid provider);
+    void Remove(Guid provider);
 }
