@@ -1,0 +1,15 @@
+# Phase 1 requirements
+
+Target .NET 10 WPF with Windows API contract 10.0.19041.0. Development requires Git and the .NET 10 SDK. Framework-dependent builds need .NET 10 Windows Desktop Runtime. Reserve WebView2 Evergreen for the future editor. No Python, paid service, model download or Office dependency is required to launch.
+
+| Area | Acceptance |
+|---|---|
+| Shell | Six destinations plus thesis workspace, keyboard access, project selection, Library search, task and connectivity status, resizable and collapsible panes. |
+| Research and Agent | Source selection, subject and project context, drafts and disabled AI actions, plans, approvals, history and artifacts. |
+| Thesis | Create, list, search, rename, open and confirm deletion. Persist all 13 metadata fields. Provide an outline, A4 preview and future editing controls. |
+| Library | Import PDF, DOCX and common images, deduplicate by SHA-256, edit metadata, group, filter, search and open independent copies. |
+| Reformatting | Select or import documents, show preview alongside an editing host. Keep validation and extraction inactive. |
+| Settings | Persist English, French, Arabic RTL, theme, academic preferences, import folder, privacy and device/provider preferences. |
+| Reliability | Parameterized SQLite, schema migrations, cancellation, DPAPI, message validation, round trips and Windows CI with downloadable artifacts. |
+
+See PROJECT_STATE.md for actual coverage and limitations. README includes future scope.
