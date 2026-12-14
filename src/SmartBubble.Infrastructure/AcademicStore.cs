@@ -57,8 +57,11 @@ public sealed partial class Store
     public void RemoveMaterial(Guid id) => Execute("DELETE FROM knowledge WHERE id=$p0", id);
     public void Link(Guid owner, string hash, bool add)
     {
-        if (owner == Guid.Empty || add && Get<Source>(hash) == null) throw new ArgumentException();
-        Execute(add ? "INSERT OR IGNORE INTO links VALUES($p0,$p1)" : "DELETE FROM links WHERE owner=$p0 AND hash=$p1", owner, hash);
+        if (owner == Guid.Empty) throw new ArgumentException();
+        if (!add) { Execute("DELETE FROM links WHERE owner=$p0 AND hash=$p1", owner, hash); return; }
+        using var db = Open();
+        using var cmd = Command(db, "INSERT INTO links SELECT $p0,$p1 WHERE EXISTS(SELECT 1 FROM records WHERE kind='Source' AND id=$p1) ON CONFLICT(owner,hash) DO UPDATE SET hash=excluded.hash", owner, hash);
+        if (cmd.ExecuteNonQuery() != 1) throw new ArgumentException();
     }
     public Dictionary<Guid, int> SourceCounts()
     {

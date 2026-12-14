@@ -32,7 +32,8 @@ public sealed partial class Store : IStore, IResearchStore, IAcademicStore
                 break;
             case 1: break;
             case 2: goto Upgrade;
-            case 3: tx.Commit(); return;
+            case 3: goto Assets;
+            case 4: tx.Commit(); return;
             default: throw new InvalidDataException("Unsupported database version");
         }
         cmd.CommandText = """
@@ -53,7 +54,13 @@ public sealed partial class Store : IStore, IResearchStore, IAcademicStore
             PRAGMA user_version=3;
             """;
         cmd.ExecuteNonQuery();
-        tx.Commit();
+    Assets:
+        cmd.CommandText = """
+            CREATE TABLE IF NOT EXISTS pictures(hash TEXT PRIMARY KEY,png BLOB NOT NULL);
+            CREATE TABLE IF NOT EXISTS cleanup(hash TEXT PRIMARY KEY);
+            PRAGMA user_version=4;
+            """;
+        cmd.ExecuteNonQuery(); tx.Commit();
     }
     SqliteConnection Open()
     {
@@ -174,9 +181,16 @@ public sealed partial class Store : IStore, IResearchStore, IAcademicStore
             Validate(source.Title);
             string archive = Path.Combine(root, hash + ".source");
             token.ThrowIfCancellationRequested();
+            using var db = Open();
+            using var tx = db.BeginTransaction();
             if (!File.Exists(archive)) File.Move(temp, archive);
             else if (await Hash(archive, token) != hash) throw new InvalidDataException();
-            if (Write(hash, source, true)) return (source, true);
+            using var insert = Command(db, "INSERT OR IGNORE INTO records VALUES('Source',$p0,$p1)", hash, JsonSerializer.Serialize(source));
+            insert.Transaction = tx;
+            bool added = insert.ExecuteNonQuery() == 1;
+            using var clear = Command(db, "DELETE FROM cleanup WHERE hash=$p0", hash);
+            clear.Transaction = tx; clear.ExecuteNonQuery(); tx.Commit();
+            if (added) return (source, true);
             return (Sources().Single(x => x.Hash == hash), false);
         }
         finally { File.Delete(temp); }

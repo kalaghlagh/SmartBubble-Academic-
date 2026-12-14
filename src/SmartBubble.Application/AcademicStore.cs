@@ -3,6 +3,12 @@ namespace SmartBubble.Application;
 
 public interface IAcademicStore
 {
+    string StorePicture(byte[] png);
+    byte[] Picture(string hash);
+    Dependencies DependenciesOf(Source source);
+    bool RemoveSource(Source source, Dependencies confirmed);
+    string[] PendingCleanup();
+    bool RetryCleanup(string hash);
     List<Workspace> Spaces();
     void SaveSpace(Workspace workspace);
     void DeleteSpace(Guid id);
