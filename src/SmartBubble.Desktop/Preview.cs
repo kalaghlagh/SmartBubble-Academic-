@@ -29,7 +29,7 @@ public sealed partial class Shell
         {
             var token = shutdown.Token;
             path = await vm.Copy(source, token);
-            if (closing || vm.Page != Screen.Reformat) return;
+            if (closing || vm.Page != Screen.Reformat && dialog == null) return;
             var open = Btn("Open copy|Ouvrir une copie|فتح نسخة", () => FileOperation(source));
             if (source.Extension == ".docx")
             {
@@ -46,7 +46,7 @@ public sealed partial class Shell
                 var pdf = await PdfDocument.LoadFromStreamAsync(input);
                 for (uint i = 0; i < Math.Min(6u, pdf.PageCount); i++)
                 {
-                    if (closing || !thumbs.IsLoaded || source != vm.Current) return;
+                    if (closing || !original.IsLoaded || dialog == null && source != vm.Current) return;
                     using var page = pdf.GetPage(i);
                     using var output = new InMemoryRandomAccessStream();
                     await page.RenderToStreamAsync(output, new PdfPageRenderOptions
@@ -73,7 +73,11 @@ public sealed partial class Shell
             original.Content = Frame(large, bottom: open);
         }
         catch (OperationCanceledException) { }
-        catch (Exception error) { App.Log(error); }
+        catch (Exception error)
+        {
+            App.Log(error);
+            if (!closing) original.Content = Stack(Hint("Preview unavailable|Aperçu indisponible|المعاينة غير متاحة"), Btn(OpenLabel, () => FileOperation(source)));
+        }
         finally
         {
             try { if (path != null) File.Delete(path); }

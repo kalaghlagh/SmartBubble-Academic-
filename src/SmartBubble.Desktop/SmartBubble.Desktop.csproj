@@ -12,7 +12,7 @@
     <ProjectReference Include="../SmartBubble.IPC/SmartBubble.IPC.csproj" />
     <ProjectReference Include="../SmartBubble.AI/SmartBubble.AI.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="System.Speech" Version="10.0.12" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4129.50" />
   </ItemGroup>
 </Project>
-

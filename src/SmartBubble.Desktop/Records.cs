@@ -12,100 +12,12 @@ public sealed partial class Shell
     const string Collection = "Collection|Collection|المجموعة";
     const string LanguageField = "Language|Langue|اللغة";
     const string NewProject = "New thesis|Nouvelle thèse|رسالة جديدة";
-    UIElement Projects()
-    {
-        var projects = vm.Projects;
-        var list = new ListBox();
-        var form = new ContentControl();
-        var search = Input("", Search);
-        void Edit(Thesis? project)
-        {
-            var p = project ?? new Thesis(Guid.NewGuid(), "", Language: vm.Options.Language);
-            var panel = Stack(H(project == null ? NewProject : "Edit metadata|Modifier les données|تعديل البيانات"));
-            TextBox Field(string label, string value, bool file = false)
-            {
-                var field = Input(value, label);
-                panel.Children.Add(Hint(label));
-                var browse = Btn("…", () =>
-                {
-                    var dialog = new OpenFileDialog { Filter = label.Contains("Logo") ? "Images|*.png;*.jpg;*.jpeg" : "Templates|*.docx;*.dotx" };
-                    if (dialog.ShowDialog(this) == true) field.Text = dialog.FileName;
-                });
-                panel.Children.Add(file ? Frame(field, right: browse) : field);
-                return field;
-            }
-            var title = Field(TitleField, p.Title);
-            var sub = Field("Subtitle|Sous-titre|العنوان الفرعي", p.Subtitle);
-            var student = Field("Student|Étudiant|الطالب", p.Student);
-            var degree = Field("Degree|Diplôme|الدرجة", p.Degree);
-            var spec = Field("Specialization|Spécialité|التخصص", p.Specialization);
-            var uni = Field("University|Université|الجامعة", p.University);
-            var faculty = Field("Faculty|Faculté|الكلية", p.Faculty);
-            var dept = Field("Department|Département|القسم", p.Department);
-            var supervisor = Field("Supervisor|Directeur de thèse|المشرف", p.Supervisor);
-            var year = Field("Academic year|Année universitaire|السنة الجامعية", p.Year);
-            var lang = Field(LanguageField, p.Language);
-            var logo = Field("University Logo|Logo universitaire|شعار الجامعة", p.Logo, true);
-            var template = Field("Template reference|Modèle|القالب", p.Template, true);
-            var save = Btn(Save, () => vm.Save(new(p.Id, title.Text.Trim(), sub.Text, student.Text, degree.Text, spec.Text,
-                uni.Text, faculty.Text, dept.Text, supervisor.Text, year.Text, lang.Text, logo.Text, template.Text)), true);
-            save.IsEnabled = !string.IsNullOrWhiteSpace(title.Text);
-            title.TextChanged += (_, _) => save.IsEnabled = !string.IsNullOrWhiteSpace(title.Text);
-            form.Content = Frame(Scroll(panel), bottom: save);
-        }
-        void Filter()
-        {
-            list.Items.Clear();
-            foreach (var p in projects.Where(p => StudioViewModel.Matches(search.Text, p.Title, p.Student, p.University, p.Specialization, p.Year)))
-            {
-                var item = new ListBoxItem
-                {
-                    Tag = p,
-                    Content = Stack(T(p.Title, 14, "Ink", true),
-                    Hint(string.Join("  ·  ", new[] { p.Student, p.Degree, p.University, p.Year }.Where(s => s.Length > 0))))
-                };
-                list.Items.Add(item);
-                if (p.Id == vm.Active?.Id) item.IsSelected = true;
-            }
-            if (list.SelectedIndex < 0) Edit(null);
-        }
-        Thesis? Selected() => (list.SelectedItem as ListBoxItem)?.Tag as Thesis;
-        void Open()
-        {
-            if (Selected() is not Thesis p) return;
-            vm.Active = p;
-            vm.Navigate(Screen.Workspace);
-        }
-        var open = Btn(OpenLabel, Open, true);
-        var remove = Btn("Delete|Supprimer|حذف", () =>
-        {
-            if (Selected() is Thesis p && MessageBox.Show(this, L("Delete project, conversations and memory?|Supprimer le projet, les discussions et la mémoire ?|حذف المشروع والمحادثات والذاكرة؟") + "\n" + p.Title,
-                Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes) vm.Delete(p);
-        });
-        open.IsEnabled = remove.IsEnabled = false;
-        list.SelectionChanged += (_, _) => { open.IsEnabled = remove.IsEnabled = Selected() != null; Edit(Selected()); };
-        list.MouseDoubleClick += (_, _) => Open();
-        search.TextChanged += (_, _) => Filter();
-        Filter();
-        var table = Frame(list, Stack(T(Names[2], 22, "Ink", true), Hint(Search), search,
-            Hint("Title   /   Student · Degree · University · Year|Titre   /   Étudiant · Diplôme · Université · Année|العنوان   /   الطالب · الدرجة · الجامعة · السنة")),
-            Row(Btn(NewProject, () => { list.SelectedIndex = -1; Edit(null); }), open, remove));
-        var grid = new Grid();
-        grid.ColumnDefinitions.Add(new() { Width = new(3, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new() { Width = new(2, GridUnitType.Star), MinWidth = 240 });
-        var splitter = new GridSplitter { Width = 4, Background = System.Windows.Media.Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Stretch };
-        var side = Card(form);
-        Grid.SetColumn(splitter, 1); Grid.SetColumn(side, 2);
-        return Add(grid, Card(table), splitter, side);
-    }
-
     UIElement Library()
     {
         var sources = vm.Sources;
         var list = new ListBox();
         var details = new ContentControl();
-        var search = Input(vm.Query, Search);
+        var search = global = Input(vm.Query, Search);
         var count = Hint("");
         string category = "", collection = "", format = "";
         void Filter()
@@ -155,6 +67,19 @@ public sealed partial class Shell
                 Notes = notes.Text
             }), true),
                 Btn("Open copy|Ouvrir une copie|فتح نسخة", () => FileOperation(s))));
+            panel.Children.Add(Row(Btn("Preview|Aperçu|معاينة", () => PreviewDialog(s)), Btn("Link to…|Associer à…|ربط بـ…", () =>
+            {
+                var links = Stack();
+                void AddLink(Guid id, string label)
+                {
+                    var box = Check(label, data.Links(id).Contains(s.Hash)); box.Click += (_, _) => Guard(() => data.Link(id, s.Hash, box.IsChecked == true)); links.Children.Add(box);
+                }
+                foreach (var w in data.Spaces()) AddLink(w.Id, w.Name);
+                foreach (var p in vm.Projects) AddLink(p.Id, p.Title);
+                foreach (var c in data.Conversations()) AddLink(c.Id, L(History) + " · " + c.Title);
+                if (links.Children.Count == 0) links.Children.Add(Hint(Empty));
+                Modal(SourcesLabel, links);
+            })));
             panel.Children.Add(Hint("SHA-256\n" + s.Hash));
             details.Content = Scroll(panel);
         }
@@ -179,11 +104,11 @@ public sealed partial class Shell
         if (showProviders) return ProviderPanel();
         var o = vm.Options;
         string[] langs = ["en", "fr", "ar"];
-        var panel = Stack(T(Names[5], 22, "Ink", true), Btn(ProviderTitle, () => { showProviders = true; Render(); }, true),
+        var panel = Stack(T(Names[5], 24, "Ink", true), H("General|Général|عام"), Btn("Enter to send|Entrée pour envoyer|إرسال بمفتاح الإدخال", () => vm.Configure(o with { EnterSends = !o.EnterSends })), Hint(o.EnterSends ? "Enter" : "Ctrl+Enter"), Btn(ProviderTitle, () => { showProviders = true; Render(); }, true),
             Card(Stack(H("Appearance|Apparence|المظهر"), Hint(LanguageField),
                 Pick(["English", "Français", "العربية"], Array.IndexOf(langs, o.Language), i => vm.Configure(o with { Language = langs[i] })),
-                Hint("Theme|Thème|السمة"), Pick([L("Dark|Sombre|داكن"), L("Light|Clair|فاتح")], o.Light ? 1 : 0, i => vm.Configure(o with { Light = i == 1 })))),
-            Card(Stack(H("Academic preferences|Préférences académiques|التفضيلات الأكاديمية"), Hint("Citation style|Style bibliographique|نمط الاقتباس"),
+                Hint("Theme|Thème|السمة"), Pick([L("Dark|Sombre|داكن"), L("Light|Clair|فاتح"), L("System|Système|النظام")], o.SystemTheme ? 2 : o.Light ? 1 : 0, i => vm.Configure(o with { Light = i == 1, SystemTheme = i == 2 })))),
+            Card(Stack(H("Academic preferences|Préférences académiques|التفضيلات الأكاديمية"), Btn(Prefs, () => ProfileDialog(Guid.Empty)), Hint("Citation style|Style bibliographique|نمط الاقتباس"),
                 Pick(["APA", "MLA", "IEEE"], Array.IndexOf(new[] { "APA", "MLA", "IEEE" }, o.Citation), i => vm.Configure(o with { Citation = new[] { "APA", "MLA", "IEEE" }[i] })))),
             Card(Stack(H("Storage & privacy|Stockage et confidentialité|التخزين والخصوصية"),
                 Hint(o.Imports.Length == 0 ? "Default import folder|Dossier d’import par défaut|مجلد الاستيراد الافتراضي" : o.Imports),
@@ -199,7 +124,9 @@ public sealed partial class Shell
             Card(Stack(H("Document intelligence|Analyse documentaire|تحليل المستندات"), Hint(IPC.IPythonDocumentIntelligence.Model),
                 Pick(["CPU", "GPU"], o.Device == "CPU" ? 0 : 1, i => vm.Configure(o with { Device = i == 0 ? "CPU" : "GPU" })),
                 Hint("Preferred hardware only. Runtime unverified.|Matériel préféré. Environnement non vérifié.|تفضيل العتاد فقط. بيئة التشغيل غير متحققة."), Hint(Later))));
+        panel.Children.Add(Card(Stack(H(VoiceLabel), Hint(string.Join("    ", langs.Select(l => l + "  " + (voice.Supports(l) ? "✓" : L(Later))))))));
+        panel.Children.Add(Card(Stack(H("About|À propos|حول"), Hint(Title + "   ·   .NET 10"))));
         panel.MaxWidth = 820;
-        return Scroll(panel);
+        return Scroll(Pad(panel));
     }
 }

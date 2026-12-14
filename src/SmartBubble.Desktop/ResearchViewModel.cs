@@ -1,4 +1,5 @@
 using SmartBubble.Application;
+using SmartBubble.Domain;
 using System.Text;
 using System.IO;
 using System.Diagnostics;
@@ -22,6 +23,29 @@ public sealed class ProviderViewModel(IResearchStore data, IProviderManager mana
 
 public sealed class ResearchViewModel(IResearchStore data, IProviderManager manager, IRequestBuilder builder, IResponseProcessor processor)
 {
+    public Workspace? Space { get; private set; }
+    public void Refresh(Workspace latest)
+    {
+        if (Space?.Id != latest.Id) throw new InvalidOperationException();
+        Space = latest;
+    }
+    public void Bind(StudioViewModel vm, Workspace? space, Thesis? thesis, string subject, IEnumerable<string> hashes)
+    {
+        Space = space;
+        vm.Active = thesis; vm.Subject = subject; vm.Selected.Clear(); vm.Selected.UnionWith(hashes);
+        vm.Draft = ""; Scope(space?.Id ?? thesis?.Id ?? Guid.Empty, subject); Select(null);
+    }
+    public async Task<(Fault Error, string Text)> Revise(Thesis? thesis, string section, string action, string excerpt, Preferences preferences, Approve consent, CancellationToken token)
+    {
+        var storage = data as IAcademicStore;
+        var profile = storage?.Profile(Guid.Empty).Fields ?? new();
+        if (storage != null && thesis != null) foreach (var pair in storage.Profile(thesis.Id).Fields) profile[pair.Key] = pair.Value;
+        var settings = preferences with { Language = string.IsNullOrWhiteSpace(thesis?.Language) ? preferences.Language : thesis.Language };
+        var prepared = builder.Prepare(new(action + " · Return only proposed text", excerpt, thesis, section, settings, [], thesis == null ? new(Guid.Empty) : data.Memory(thesis.Id), [], Action: Intent.Writing, Profile: profile));
+        var answer = new StringBuilder();
+        var result = await manager.Generate(new(prepared.Prompt, LocalOnly: preferences.OfflineOnly), s => answer.Append(s), consent, token);
+        return (result.Error, answer.ToString());
+    }
     public Chat? Current { get; private set; }
     public string Evidence = "";
     public Intent? Action;
@@ -65,9 +89,17 @@ public sealed class ResearchViewModel(IResearchStore data, IProviderManager mana
     public void Stop() => running?.Cancel();
     public Task<Turn> Send(StudioViewModel vm, Approve consent, Action<string> display, CancellationToken token)
     {
-        if (Busy || Project != (vm.Active?.Id ?? Guid.Empty) || Subject != vm.Subject) throw new InvalidOperationException();
-        var prep = builder.Prepare(new(vm.Draft.Trim(), Evidence, vm.Active, Subject, vm.Options,
-            vm.Sources.Where(x => vm.Selected.Contains(x.Hash)).ToArray(), Memory, History, Detail, Action));
+        if (Busy || Project != (Space?.Id ?? vm.Active?.Id ?? Guid.Empty) || Subject != vm.Subject) throw new InvalidOperationException();
+        var storage = data as IAcademicStore;
+        var profile = storage?.Profile(Guid.Empty).Fields ?? new();
+        if (storage != null && Project != Guid.Empty) foreach (var pair in storage.Profile(Project).Fields) profile[pair.Key] = pair.Value;
+        var preferences = vm.Options with
+        {
+            Language = string.IsNullOrWhiteSpace(Space?.Language) ? profile.GetValueOrDefault("Language", vm.Options.Language) : Space.Language,
+            Citation = string.IsNullOrWhiteSpace(Space?.Citation) ? vm.Options.Citation : Space.Citation
+        };
+        var prep = builder.Prepare(new(vm.Draft.Trim(), Evidence, vm.Active, Subject, preferences,
+            vm.Sources.Where(x => vm.Selected.Contains(x.Hash)).ToArray(), Memory, History, Detail, Action, Space, profile));
         if (prep.Plan.Missing.Length > 0) throw new InvalidDataException();
         if (Current == null)
         {
@@ -75,7 +107,12 @@ public sealed class ResearchViewModel(IResearchStore data, IProviderManager mana
             data.Put(chat);
             Current = chat;
         }
-        var turn = new Turn(Guid.NewGuid(), Current.Id, DateTimeOffset.UtcNow, prep.Plan.Objective, Evidence, prep.Plan.Intent);
+        if (storage != null)
+        {
+            foreach (var hash in storage.Links(Current.Id).Except(vm.Selected)) storage.Link(Current.Id, hash, false);
+            foreach (var hash in vm.Selected) storage.Link(Current.Id, hash, true);
+        }
+        var turn = new Turn(Guid.NewGuid(), Current.Id, DateTimeOffset.UtcNow, prep.Plan.Objective, Evidence, prep.Plan.Intent, SourceHashes: vm.Selected.ToArray());
         data.Put(turn);
         running = CancellationTokenSource.CreateLinkedTokenSource(token);
         return Generate(turn, prep, new(prep.Prompt, ProviderId, Model, vm.Options.OfflineOnly), consent, display, running);

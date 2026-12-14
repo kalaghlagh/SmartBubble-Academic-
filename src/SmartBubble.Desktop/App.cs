@@ -11,6 +11,7 @@ public partial class App : System.Windows.Application
 {
     static string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartBubbleAcademic");
     ServiceProvider? services;
+    internal static bool IsSmoke { get; private set; }
     public static void Log(Exception error)
     {
         try { File.AppendAllText(Path.Combine(root, "studio.log"), $"{DateTime.UtcNow:O} {error.GetType().Name} {error.HResult} {error.StackTrace}\n"); }
@@ -20,8 +21,16 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        bool smoke = e.Args.Contains("--smoke");
-        if (smoke) root = Path.Combine(Path.GetTempPath(), "Studio-" + Guid.NewGuid());
+        bool reopen = e.Args.Contains("--smoke-reopen");
+        bool smoke = IsSmoke = reopen || e.Args.Contains("--smoke");
+        if (smoke)
+        {
+            Directory.CreateDirectory("artifacts/redesign");
+            const string marker = "artifacts/redesign/run.txt";
+            Guid id = reopen ? Guid.Parse(File.ReadAllText(marker)) : Guid.NewGuid();
+            root = Path.Combine(Path.GetTempPath(), "Studio-" + id);
+            if (!reopen) File.WriteAllText(marker, id.ToString());
+        }
         DispatcherUnhandledException += (_, args) =>
         {
             Log(args.Exception);
@@ -31,6 +40,7 @@ public partial class App : System.Windows.Application
         };
         services = new ServiceCollection().AddSingleton(_ => new Store(root))
             .AddSingleton<IStore>(s => s.GetRequiredService<Store>())
+            .AddSingleton<IAcademicStore>(s => s.GetRequiredService<Store>()).AddSingleton<IVoiceInput, WindowsVoice>()
             .AddSingleton<IResearchStore>(s => s.GetRequiredService<Store>())
             .AddSingleton(_ => ProviderManager.Transport()).AddSingleton<IProvider, Protocol>().AddSingleton<IProviderRouter, Router>()
             .AddSingleton<IRequestBuilder, Academic>().AddSingleton<IResponseProcessor, Academic>().AddSingleton<ToolRegistry>()
@@ -43,7 +53,7 @@ public partial class App : System.Windows.Application
         async void RunChecks(object? sender, EventArgs args)
         {
             shell.ContentRendered -= RunChecks;
-            await shell.CheckViews();
+            if (reopen) shell.CheckReopened(); else await shell.CheckViews();
             Shutdown(0);
         }
     }

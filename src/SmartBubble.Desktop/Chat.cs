@@ -29,28 +29,12 @@ public sealed partial class Shell
         memoryOpen = false;
         Render();
     }
-    UIElement ChatList()
+    UIElement MemoryEditor(SmartBubble.Domain.Workspace? owner = null)
     {
-        var chats = research.Chats;
-        var pick = Pick(chats.Select(c => c.Title), chats.FindIndex(x => x.Id == research.Current?.Id), i => Choose(chats[i]));
-        var panel = Stack(H(History), Btn(NewChat, () => Choose(null)));
-        if (chats.Count > 0) panel.Children.Add(pick);
-        else panel.Children.Add(Hint(Empty));
-        if (research.Current is Chat current)
-        {
-            var title = Input(current.Title, ChatTitle);
-            panel.Children.Add(title);
-            panel.Children.Add(Row(Btn("Rename|Renommer|إعادة تسمية", () => { research.Rename(title.Text); Render(); }),
-                Btn(RemoveLabel, () => { if (Confirm("Delete conversation?|Supprimer la discussion ?|حذف المحادثة؟")) { research.Delete(); Choose(null); } })));
-        }
-        if (vm.Active != null) panel.Children.Add(Btn(MemoryLabel, () => { memoryOpen = !memoryOpen; Render(); }));
-        return panel;
-    }
-    UIElement MemoryEditor()
-    {
-        var m = research.Memory;
+        var store = (IResearchStore)data;
+        var m = owner == null ? research.Memory : store.Memory(owner.Id);
         var enabled = Check("Use memory|Utiliser la mémoire|استخدام الذاكرة", m.Enabled);
-        var form = Stack(H(MemoryLabel), Hint(vm.Active!.Title), enabled, Hint("Confirmed entries only · no secrets|Éléments confirmés uniquement · sans secrets|معلومات مؤكدة فقط دون أسرار"));
+        var form = Stack(H(MemoryLabel), Hint(owner?.Name ?? research.Space?.Name ?? vm.Active?.Title ?? ""), enabled, Hint("Confirmed entries only · no secrets|Éléments confirmés uniquement · sans secrets|معلومات مؤكدة فقط دون أسرار"));
         TextBox Field(string label, string content)
         {
             var field = Input(content, label); field.MaxLength = 600; field.TextWrapping = TextWrapping.Wrap; field.AcceptsReturn = true; field.MinHeight = 54;
@@ -63,16 +47,16 @@ public sealed partial class Shell
         var summary = Field("Summary|Résumé|ملخص", m.Summary);
         return Frame(Scroll(form), bottom: Row(Btn(Save, () =>
         {
-            research.Remember(new(m.Project, enabled.IsChecked == true, prefs.Text, obj.Text, facts.Text, decisions.Text, summary.Text));
+            store.Put(new Memory(m.Project, enabled.IsChecked == true, prefs.Text, obj.Text, facts.Text, decisions.Text, summary.Text));
             memoryOpen = false; Render();
         }, true), Btn("Clear all|Tout effacer|مسح الكل", () =>
         {
-            if (Confirm("Clear memory?|Effacer la mémoire ?|مسح الذاكرة؟")) { research.Remember(new(m.Project, m.Enabled)); Render(); }
+            if (Confirm("Clear memory?|Effacer la mémoire ?|مسح الذاكرة؟")) { store.Put(new Memory(m.Project, m.Enabled)); Render(); }
         }), Btn("Back|Retour|رجوع", () => { memoryOpen = false; Render(); })));
     }
     async void Send()
     {
-        if (operation != null || busy) return;
+        if (operation != null || busy || string.IsNullOrWhiteSpace(vm.Draft) || voice.State is MicState.Listening or MicState.Processing) return;
         operation = CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
         try
         {
@@ -93,25 +77,7 @@ public sealed partial class Shell
     }
     UIElement Conversation()
     {
-        if (memoryOpen && vm.Active != null) return MemoryEditor();
-        var options = providers.Profiles.Where(p => p.Enabled).ToArray();
-        int index = Array.FindIndex(options, p => p.Id == (research.ProviderId ?? providers.Routing.Default));
-        var header = Stack(H(Names[0]));
-        if (index < 0) header.Children.Add(Btn(ConfigureLabel, () => { showProviders = true; vm.Navigate(Screen.Settings); }, true));
-        var model = Input(research.Model ?? (index < 0 ? "" : options[index].Model), ModelLabel);
-        model.TextChanged += (_, _) => research.Model = model.Text.Trim();
-        if (options.Length > 0)
-        {
-            var profiles = Pick(options.Select(p => p.Name), index, i => { research.ProviderId = options[i].Id; research.Model = null; Render(); });
-            profiles.MaxWidth = 155;
-            header.Children.Add(Frame(model, left: profiles));
-        }
         var body = Stack();
-        if (research.Current == null)
-        {
-            body.Children.Add(Hint("Ask an academic question or choose a Studio action. Ctrl+Enter to send.|Posez une question ou choisissez une activité. Ctrl+Entrée pour envoyer.|اطرح سؤالاً أو اختر نشاطًا. Ctrl+Enter للإرسال."));
-            body.Children.Add(Hint("Selected files provide metadata only. Paste an excerpt for evidence.|Les fichiers fournissent les métadonnées. Collez un extrait comme source.|الملفات توفر بيانات وصفية فقط. ألصق مقتطفًا للاستشهاد به."));
-        }
         var turns = research.History;
         foreach (var turn in turns)
         {
@@ -132,6 +98,7 @@ public sealed partial class Shell
             {
                 string reason = r?.Error switch
                 {
+                    Fault.NoProvider => "Choose Configure AI below to add a provider, then retry.|Configurez un fournisseur ci-dessous, puis réessayez.|اضبط مزودًا أدناه ثم أعد المحاولة.",
                     Fault.Offline => "Remote requests blocked by local policy|Accès distant bloqué|الطلبات البعيدة محظورة",
                     Fault.Authentication => "Check the saved API key|Vérifiez la clé API|تحقق من المفتاح",
                     Fault.Cancelled => "Stopped|Arrêté|متوقف",
@@ -143,45 +110,78 @@ public sealed partial class Shell
                 body.Children.Add(T("⚠ " + L(reason), 13, "AI", true));
             }
             foreach (string warning in turn.Warnings ?? []) body.Children.Add(Hint("⚠ " + warning));
-            var actions = Row();
-            if (turn.Answer != "") actions.Children.Add(Btn("Copy|Copier|نسخ", () => Clipboard.SetText(turn.Answer)));
-            actions.Children.Add(Btn(turn.State == State.Complete ? "Regenerate|Régénérer|إعادة التوليد" : "Retry|Réessayer|إعادة المحاولة", () =>
+            var actions = new List<(string, Action)>();
+            if (turn.Answer != "")
+            {
+                actions.Add(("Copy|Copier|نسخ", () => Clipboard.SetText(turn.Answer)));
+                actions.Add(("Save to Research Brain|Enregistrer dans la recherche|حفظ في عقل البحث", () =>
+                {
+                    if (research.Space != null) Note(research.Space, turn: turn); else SelectSpace(data.Spaces(), w => Note(w, turn: turn));
+                }
+                ));
+            }
+            actions.Add((turn.State == State.Complete ? "Regenerate|Régénérer|إعادة التوليد" : "Retry|Réessayer|إعادة المحاولة", () =>
             {
                 vm.Draft = turn.Question; research.Evidence = turn.Evidence; research.Action = turn.Intent; Send();
-            }));
-            body.Children.Add(actions);
+            }
+            ));
+            var more = More(actions.ToArray()); more.HorizontalAlignment = HorizontalAlignment.Right; body.Children.Add(more);
         }
-        transcript = Scroll(body);
-        transcript.Loaded += (_, _) => transcript?.ScrollToEnd();
-        var draft = Input(vm.Draft, SendLabel);
-        draft.AcceptsReturn = true; draft.MaxLength = 4000; draft.MinHeight = 50; draft.MaxHeight = 100;
-        draft.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; draft.TextWrapping = TextWrapping.Wrap;
+        body.MaxWidth = 820;
+        transcript = Scroll(body); transcript.Loaded += (_, _) => transcript?.ScrollToEnd();
+        var draft = Multi(vm.Draft, SendLabel, 4000);
+        draft.Background = Brushes.Transparent; draft.BorderThickness = new(0); draft.FontSize = 15; draft.MinHeight = 52; draft.MaxHeight = 108;
         draft.TextChanged += (_, _) => vm.Draft = draft.Text;
-        var evidence = Input(research.Evidence, PasteLabel);
-        evidence.AcceptsReturn = true; evidence.TextWrapping = TextWrapping.Wrap; evidence.MaxLength = 10000; evidence.Height = 75;
-        evidence.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-        evidence.TextChanged += (_, _) => research.Evidence = evidence.Text;
-        var paste = new Expander { Header = L(PasteLabel), Foreground = B("Muted"), Content = evidence, IsExpanded = research.Evidence != "" || research.Action is Intent.Quiz or Intent.Summary or Intent.Flashcards };
-        var send = Btn(SendLabel, Send, true);
-        send.IsEnabled = index >= 0;
-        draft.PreviewKeyDown += (_, e) => { if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && send.IsEnabled) { e.Handled = true; Send(); } };
-        var detail = new[] { "Brief", "Standard", "Detailed" };
-        var tools = Row(Pick([L("Brief|Bref|موجز"), L("Standard|Standard|عادي"), L("Detailed|Détaillé|مفصل")], Array.IndexOf(detail, research.Detail), i => research.Detail = detail[i]));
-        if (research.Action != null) tools.Children.Add(Btn(research.Action + " ×", () => { research.Action = null; Render(); }));
-        return Frame(transcript, header, research.Busy ? Hint("Streaming…|Génération…|جار التوليد…") : Stack(paste, draft, Frame(tools, right: send)));
-    }
-    UIElement ArtifactList()
-    {
-        var items = Stack();
-        foreach (var turn in research.History.Where(x => x.Artifact != null))
+        draft.PreviewKeyDown += (_, e) =>
         {
-            var artifact = turn.Artifact!;
-            var content = Stack();
-            foreach (var item in artifact.Items) content.Children.Add(Card(TLiteral(item), 5, "Tile"));
-            items.Children.Add(new Expander { Header = TLiteral(artifact.Title), Content = content });
+            if (e.Key == Key.Enter && (Keyboard.Modifiers == ModifierKeys.Control || vm.Options.EnterSends && Keyboard.Modifiers == ModifierKeys.None))
+            { e.Handled = true; if (!e.IsRepeat) Send(); }
+        };
+        draft.AllowDrop = true;
+        draft.PreviewDragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) { e.Effects = DragDropEffects.Copy; e.Handled = true; } };
+        draft.PreviewDrop += (_, e) => { if (e.Data.GetData(DataFormats.FileDrop) is string[] paths) { e.Handled = true; AttachFiles(paths); } };
+        var chips = Row();
+        if (research.Space != null || vm.Active != null || vm.Subject != "") chips.Children.Add(Btn((research.Space?.Name ?? vm.Active?.Title ?? vm.Subject) + "  ×", () =>
+        {
+            var text = vm.Draft; research.Bind(vm, null, null, "", []); vm.Draft = text; Render();
+        }));
+        if (research.Action != null) chips.Children.Add(Btn(research.Action + " ×", () => { research.Action = null; Render(); }));
+        foreach (var s in vm.Sources.Where(x => vm.Selected.Contains(x.Hash)))
+        {
+            var chip = Btn(s.Extension + " · " + s.Title + "  ×", () => { vm.Selected.Remove(s.Hash); if (research.Current != null) data.Link(research.Current.Id, s.Hash, false); Render(); });
+            chip.Content = TLiteral(s.Extension + " · " + s.Title + "  ×"); chip.ToolTip = L(EvidenceRequired); chips.Children.Add(chip);
         }
-        if (items.Children.Count == 0) items.Children.Add(Hint(Empty));
-        return items;
+        var options = providers.Profiles.Where(p => p.Enabled).ToArray();
+        int index = Array.FindIndex(options, p => p.Id == (research.ProviderId ?? providers.Routing.Default));
+        var model = Btn(index < 0 ? ConfigureLabel : (research.Model ?? options[index].Model) + "  ⌄", () =>
+        {
+            if (options.Length == 0) { showProviders = true; vm.Navigate(Screen.Settings); return; }
+            var field = Input(research.Model ?? (index < 0 ? "" : options[index].Model));
+            int selected = index;
+            var picker = Pick(options.Select(p => p.Name), index, i => { selected = i; field.Text = options[i].Model; });
+            var detail = new[] { "Brief", "Standard", "Detailed" };
+            Form(ModelLabel, Stack(picker, field, Pick([L("Brief|Bref|موجز"), L("Standard|Standard|عادي"), L("Detailed|Détaillé|مفصل")], Array.IndexOf(detail, research.Detail), i => research.Detail = detail[i])),
+                () => { if (selected < 0 || field.Text.Trim() == "") return false; research.Model = field.Text.Trim(); research.ProviderId = options[selected].Id; return true; });
+        });
+        model.MaxWidth = 190;
+        var mic = IconButton("\uE720", VoiceLabel, () => { });
+        mic.Command = new ActionCommand(() => Dictate(mic, draft));
+        mic.IsEnabled = voice.Supports(vm.Options.Language); if (!mic.IsEnabled) mic.ToolTip = L(Later);
+        var send = IconButton("\uE74A", SendLabel, Send, true);
+        var bar = Frame(new Border(), left: Row(IconButton("\uE710", Attach, () => AttachmentMenu()), model, IconButton("\uE8BA", PasteLabel, () =>
+        {
+            var text = Multi(research.Evidence, PasteLabel, 10000); Form(PasteLabel, Stack(text, Hint(EvidenceRequired)), () => { research.Evidence = text.Text; return true; });
+        })), right: Row(mic, send));
+        if (research.Evidence != "") chips.Children.Add(Btn(L(PasteLabel) + " ×", () => { research.Evidence = ""; Render(); }));
+        var chipScroll = Scroll(chips); chipScroll.MaxHeight = 72;
+        var placeholder = Hint("Ask anything about your studies…|Posez une question sur vos études…|اسأل عن دراستك…");
+        placeholder.IsHitTestVisible = false; placeholder.FontSize = 15; placeholder.Margin = new(9, 6, 9, 0); placeholder.VerticalAlignment = VerticalAlignment.Top;
+        void Placeholder() => placeholder.Visibility = draft.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        draft.TextChanged += (_, _) => Placeholder(); Placeholder();
+        var composer = Card(Stack(chipScroll, Add(new Grid(), draft, placeholder), bar), 10); composer.CornerRadius = new(16);
+        var footer = Stack(composer, Hint("Check academic claims and references. Attachments supply metadata only.|Vérifiez les sources. Métadonnées seules.|تحقق من المعلومات والمراجع. بيانات وصفية فقط."));
+        footer.MaxWidth = 860;
+        return Pad(Frame(turns.Count == 0 ? Welcome() : transcript, bottom: footer), 16);
     }
     UIElement Markdown(string source)
     {
