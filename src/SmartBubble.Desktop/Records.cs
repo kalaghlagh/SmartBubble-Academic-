@@ -79,7 +79,7 @@ public sealed partial class Shell
         var open = Btn(OpenLabel, Open, true);
         var remove = Btn("Delete|Supprimer|حذف", () =>
         {
-            if (Selected() is Thesis p && MessageBox.Show(this, L("Delete project?|Supprimer le projet ?|حذف المشروع؟") + "\n" + p.Title,
+            if (Selected() is Thesis p && MessageBox.Show(this, L("Delete project, conversations and memory?|Supprimer le projet, les discussions et la mémoire ?|حذف المشروع والمحادثات والذاكرة؟") + "\n" + p.Title,
                 Title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes) vm.Delete(p);
         });
         open.IsEnabled = remove.IsEnabled = false;
@@ -176,9 +176,10 @@ public sealed partial class Shell
     }
     UIElement Settings()
     {
+        if (showProviders) return ProviderPanel();
         var o = vm.Options;
         string[] langs = ["en", "fr", "ar"];
-        var panel = Stack(T(Names[5], 22, "Ink", true),
+        var panel = Stack(T(Names[5], 22, "Ink", true), Btn(ProviderTitle, () => { showProviders = true; Render(); }, true),
             Card(Stack(H("Appearance|Apparence|المظهر"), Hint(LanguageField),
                 Pick(["English", "Français", "العربية"], Array.IndexOf(langs, o.Language), i => vm.Configure(o with { Language = langs[i] })),
                 Hint("Theme|Thème|السمة"), Pick([L("Dark|Sombre|داكن"), L("Light|Clair|فاتح")], o.Light ? 1 : 0, i => vm.Configure(o with { Light = i == 1 })))),
@@ -192,9 +193,9 @@ public sealed partial class Shell
                     if (dialog.ShowDialog(this) == true) vm.Configure(o with { Imports = dialog.FolderName });
                 }),
                 Pick([L("Local only|Local uniquement|محلي فقط"), L("Ask before cloud use|Demander avant tout envoi|السؤال قبل الإرسال")],
-                    o.OfflineOnly ? 0 : 1, i => vm.Configure(o with { OfflineOnly = i == 0 })), Hint("Cloud disabled|Cloud désactivé|السحابة معطلة"))),
-            Card(Stack(H("AI provider preference|Fournisseur IA préféré|تفضيل مزود الذكاء الاصطناعي"),
-                Pick([L("Local|Local|محلي"), L("Cloud|Cloud|سحابي")], o.ProviderMode == "Local" ? 0 : 1, i => vm.Configure(o with { ProviderMode = i == 0 ? "Local" : "Cloud" })), Hint(Later))),
+                    o.OfflineOnly ? 0 : 1, i => vm.Configure(o with { OfflineOnly = i == 0 })), Hint(o.OfflineOnly ? "Cloud disabled|Cloud désactivé|السحابة معطلة" : "Consent required|Accord requis|الموافقة مطلوبة"))),
+            Card(Stack(H("Preferred provider type|Type de fournisseur préféré|نوع المزود المفضل"),
+                Pick([L("Local|Local|محلي"), L("Cloud|Cloud|سحابي")], o.ProviderMode == "Local" ? 0 : 1, i => vm.Configure(o with { ProviderMode = i == 0 ? "Local" : "Cloud" })))),
             Card(Stack(H("Document intelligence|Analyse documentaire|تحليل المستندات"), Hint(IPC.IPythonDocumentIntelligence.Model),
                 Pick(["CPU", "GPU"], o.Device == "CPU" ? 0 : 1, i => vm.Configure(o with { Device = i == 0 ? "CPU" : "GPU" })),
                 Hint("Preferred hardware only. Runtime unverified.|Matériel préféré. Environnement non vérifié.|تفضيل العتاد فقط. بيئة التشغيل غير متحققة."), Hint(Later))));

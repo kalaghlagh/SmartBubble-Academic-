@@ -24,7 +24,7 @@ public sealed partial class Shell : Window
         "Library|Bibliothèque|المكتبة", "Settings|Paramètres|الإعدادات", "Thesis workspace|Éditeur de thèse|محرر الرسالة"];
     static readonly string[] Icons = ["\uE721", "\uE945", "\uE8A5", "\uE8A9", "\uE8F1", "\uE713"];
     const string ImportLabel = "Import document|Importer un document|استيراد مستند";
-    const string Later = "Unavailable in Phase 1|Indisponible en phase 1|غير متاح في المرحلة الأولى";
+    const string Later = "Unavailable|Indisponible|غير متاح";
     const string Empty = "Nothing here yet|Aucun élément|لا توجد عناصر";
     const string Save = "Save|Enregistrer|حفظ";
     const string Search = "Search|Rechercher|بحث";
@@ -33,9 +33,13 @@ public sealed partial class Shell : Window
     const string OpenLabel = "Open|Ouvrir|فتح";
     string L(string s) => vm.L(s);
     Brush B(string name) => (Brush)Resources[name];
-    public Shell(StudioViewModel model)
+    readonly ResearchViewModel research;
+    readonly ProviderViewModel providers;
+    public Shell(StudioViewModel model, ResearchViewModel research, ProviderViewModel providers)
     {
         vm = model;
+        this.research = research;
+        this.providers = providers;
         DataContext = vm;
         Title = "Smart Bubble Academic Studio";
         FontFamily = new("Inter, Segoe UI");
@@ -50,6 +54,7 @@ public sealed partial class Shell : Window
         vm.PropertyChanged += (_, _) => Render();
         PreviewKeyDown += (_, e) =>
         {
+            if (operation != null) { if (e.Key == Key.Escape) operation.Cancel(); return; }
             if (Keyboard.Modifiers != ModifierKeys.Control) return;
             if (e.Key == Key.K) { global.Focus(); global.SelectAll(); }
             else if (e.Key >= Key.D1 && e.Key <= Key.D6) vm.Navigate((Screen)(e.Key - Key.D1));
@@ -60,7 +65,7 @@ public sealed partial class Shell : Window
         {
             closing = true;
             shutdown.Cancel();
-            e.Cancel = busy;
+            e.Cancel = busy || operation != null;
             IsEnabled = false;
         };
         Closed += (_, _) => { NetworkChange.NetworkAvailabilityChanged -= NetworkChanged; shutdown.Dispose(); };
@@ -71,7 +76,7 @@ public sealed partial class Shell : Window
     void UpdateStatus()
     {
         string network = NetworkInterface.GetIsNetworkAvailable() ? "Online|En ligne|متصل" : "Offline|Hors ligne|غير متصل";
-        status.Text = L(network) + "     ·     " + L(busy ? "Working…|En cours…|قيد العمل…" : "No background tasks|Aucune tâche|لا مهام") +
+        status.Text = L(network) + "     ·     " + L(busy || operation != null ? "Working…|En cours…|قيد العمل…" : "No background tasks|Aucune tâche|لا مهام") +
             "     ·     " + L("Local storage|Stockage local|تخزين محلي");
     }
     void Palette()
@@ -258,7 +263,12 @@ public sealed partial class Shell : Window
         var bar = Frame(status, right: T(vm.Available ? "AI" : "AI unavailable|IA indisponible|الذكاء الاصطناعي غير متاح", 12, "AI"));
         var root = Frame(Frame(work, Card(top, 3)), bottom: bar, left: Card(Scroll(nav), 2));
         root.Background = B("Ground");
-        Content = root;
+        if (operation != null)
+        {
+            root.IsEnabled = false;
+            Content = Frame(root, bottom: Btn("Stop   Esc|Arrêter   Esc|إيقاف   Esc", () => operation?.Cancel(), true));
+        }
+        else Content = root;
     }
     ComboBox ProjectPicker(bool fixedWidth = false)
     {
@@ -295,8 +305,6 @@ public sealed partial class Shell : Window
         }
         catch (OperationCanceledException) when (closing) { }
         catch (Exception ex) { if (!closing) Error(ex); }
-        finally { busy = false; UpdateStatus(); if (closing) Close(); }
+        finally { busy = false; UpdateStatus(); if (closing && operation == null) Close(); }
     }
 }
-
-

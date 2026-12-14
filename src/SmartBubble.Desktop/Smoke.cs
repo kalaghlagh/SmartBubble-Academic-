@@ -13,6 +13,27 @@ public sealed partial class Shell
         Width = 1300; Height = 720;
         vm.Navigate(Screen.Settings);
         UpdateLayout();
+        showProviders = true;
+        Render();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var capture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        capture.Render(this);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(capture));
+        System.IO.Directory.CreateDirectory("artifacts");
+        using (var file = System.IO.File.Create("artifacts/providers.png")) encoder.Save(file);
+        if (!Controls<PasswordBox>(this).Any()) throw new InvalidOperationException();
+        var providerTypes = Controls<ComboBox>(this).Single(x => x.Items.Contains("Ollama"));
+        providerTypes.SelectedItem = "Ollama";
+        var model = Controls<TextBox>(this).Single(x => x.ToolTip?.ToString() == L(ModelLabel));
+        model.Text = "smoke-only";
+        Controls<Button>(this).Single(x => x.Content?.ToString() == L(Save)).Command.Execute(null);
+        if (!vm.Available || providers.Profiles.Single().Model != "smoke-only") throw new InvalidOperationException();
+        providers.Delete(providers.Profiles.Single().Id);
+        editing = null;
+        showProviders = false;
+        Render();
+        UpdateLayout();
         var languages = Controls<ComboBox>(this).Single(x => x.Items.Contains("Français"));
         languages.SelectedIndex = 1;
         UpdateLayout();
@@ -41,7 +62,7 @@ public sealed partial class Shell
                     var previous = Content;
                     vm.Navigate(page);
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-                    if (lang == "en" && !light && page == Screen.Brain || lang == "ar" && light && page == Screen.Library)
+                    if (lang == "en" && !light && page == Screen.Brain || lang == "ar" && light && page == Screen.Brain)
                     {
                         var target = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
                         target.Render(this);
@@ -76,4 +97,3 @@ public sealed partial class Shell
             foreach (var child in Controls<T>(VisualTreeHelper.GetChild(root, i))) yield return child;
     }
 }
-

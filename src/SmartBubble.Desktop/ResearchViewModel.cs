@@ -1,0 +1,118 @@
+using SmartBubble.Application;
+using System.Text;
+using System.IO;
+using System.Diagnostics;
+namespace SmartBubble.Desktop;
+
+public sealed class ProviderViewModel(IResearchStore data, IProviderManager manager)
+{
+    public Provider[] Profiles => data.Providers();
+    public Routing Routing => data.Routing;
+    public Provider Save(Provider p, string? secret, bool forget, bool primary, bool fallback)
+    {
+        var saved = manager.Save(p, secret, forget);
+        data.Routing = new(primary ? saved.Id : Routing.Default, fallback);
+        return saved;
+    }
+    public void Delete(Guid id) => manager.Remove(id);
+    public Task<Outcome> Probe(Guid id, bool inference, Approve consent, CancellationToken token) => inference ?
+        manager.Generate(new(new("Reply with OK.", "Connection test"), id, Test: true), _ => { }, consent, token) :
+        manager.Discover(id, consent, token);
+}
+
+public sealed class ResearchViewModel(IResearchStore data, IProviderManager manager, IRequestBuilder builder, IResponseProcessor processor)
+{
+    public Chat? Current { get; private set; }
+    public string Evidence = "";
+    public Intent? Action;
+    public string Detail = "Standard";
+    public Guid? ProviderId;
+    public string? Model;
+    public Guid Project { get; private set; }
+    public string Subject { get; private set; } = "";
+    public List<Chat> Chats => data.Chats(Project, Subject);
+    public List<Turn> History => Current == null ? [] : data.Turns(Current.Id);
+    public Memory Memory => data.Memory(Project);
+    public void Remember(Memory memory)
+    {
+        if (Project != memory.Project) throw new InvalidOperationException();
+        data.Put(memory);
+    }
+    public bool Scope(Guid project, string subject)
+    {
+        if (project == Project && subject == Subject) return false;
+        Project = project;
+        Subject = subject;
+        Select(null);
+        return true;
+    }
+    public void Select(Chat? chat)
+    {
+        if (chat != null && (chat.Project != Project || chat.Subject != Subject)) throw new InvalidOperationException();
+        Current = chat;
+        Action = null;
+        Evidence = "";
+    }
+    public void Rename(string title)
+    {
+        var chat = Current! with { Title = title.Trim() };
+        data.Put(chat);
+        Current = chat;
+    }
+    public void Delete() { data.DeleteChat(Current!.Id); Select(null); }
+    CancellationTokenSource? running;
+    public bool Busy => running != null;
+    public void Stop() => running?.Cancel();
+    public Task<Turn> Send(StudioViewModel vm, Approve consent, Action<string> display, CancellationToken token)
+    {
+        if (Busy || Project != (vm.Active?.Id ?? Guid.Empty) || Subject != vm.Subject) throw new InvalidOperationException();
+        var prep = builder.Prepare(new(vm.Draft.Trim(), Evidence, vm.Active, Subject, vm.Options,
+            vm.Sources.Where(x => vm.Selected.Contains(x.Hash)).ToArray(), Memory, History, Detail, Action));
+        if (prep.Plan.Missing.Length > 0) throw new InvalidDataException();
+        if (Current == null)
+        {
+            var chat = new Chat(Guid.NewGuid(), Project, Subject, prep.Plan.Objective[..Math.Min(60, prep.Plan.Objective.Length)]);
+            data.Put(chat);
+            Current = chat;
+        }
+        var turn = new Turn(Guid.NewGuid(), Current.Id, DateTimeOffset.UtcNow, prep.Plan.Objective, Evidence, prep.Plan.Intent);
+        data.Put(turn);
+        running = CancellationTokenSource.CreateLinkedTokenSource(token);
+        return Generate(turn, prep, new(prep.Prompt, ProviderId, Model, vm.Options.OfflineOnly), consent, display, running);
+    }
+    async Task<Turn> Generate(Turn turn, Preparation prep, Generation request, Approve consent, Action<string> display, CancellationTokenSource cts)
+    {
+        try
+        {
+            return await Task.Run(async () =>
+            {
+                var output = new StringBuilder();
+                var clock = Stopwatch.StartNew();
+                long shown = -100, saved = -1000;
+                void Append(string piece)
+                {
+                    output.Append(piece);
+                    if (clock.ElapsedMilliseconds - shown >= 70) { display(output.ToString()); shown = clock.ElapsedMilliseconds; }
+                    if (clock.ElapsedMilliseconds - saved >= 1000) { data.Put(turn with { Answer = output.ToString() }); saved = clock.ElapsedMilliseconds; }
+                }
+                var result = await manager.Generate(request, Append, consent, cts.Token);
+                if (cts.IsCancellationRequested) result = result with { Error = Fault.Cancelled };
+                string text = output.ToString();
+                var review = processor.Process(prep, text);
+                var final = turn with
+                {
+                    Answer = text,
+                    Result = result,
+                    Intent = review.SemanticIntent ?? turn.Intent,
+                    Finished = DateTimeOffset.UtcNow,
+                    Artifact = result.Error == Fault.None ? review.Artifact : null,
+                    Warnings = result.Error == Fault.None ? review.Warnings : [],
+                    State = result.Error switch { Fault.None => State.Complete, Fault.Cancelled => State.Cancelled, _ => State.Failed }
+                };
+                data.Put(final);
+                return final;
+            });
+        }
+        finally { running = null; cts.Dispose(); }
+    }
+}

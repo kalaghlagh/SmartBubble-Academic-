@@ -29,7 +29,12 @@ public partial class App : System.Windows.Application
             if (!smoke) MessageBox.Show("Smart Bubble could not continue. Check studio.log in LocalAppData.");
             Shutdown(1);
         };
-        services = new ServiceCollection().AddSingleton<IStore>(_ => new Store(root))
+        services = new ServiceCollection().AddSingleton(_ => new Store(root))
+            .AddSingleton<IStore>(s => s.GetRequiredService<Store>())
+            .AddSingleton<IResearchStore>(s => s.GetRequiredService<Store>())
+            .AddSingleton(_ => ProviderManager.Transport()).AddSingleton<IProvider, Protocol>().AddSingleton<IProviderRouter, Router>()
+            .AddSingleton<IRequestBuilder, Academic>().AddSingleton<IResponseProcessor, Academic>().AddSingleton<ToolRegistry>()
+            .AddSingleton<ResearchViewModel>().AddSingleton<ProviderViewModel>()
             .AddSingleton<ICredentialVault>(_ => new Vault(root)).AddSingleton<IProviderManager, ProviderManager>()
             .AddSingleton<StudioViewModel>().AddSingleton<Shell>().BuildServiceProvider();
         var shell = services.GetRequiredService<Shell>();

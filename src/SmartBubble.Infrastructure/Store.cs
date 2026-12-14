@@ -14,7 +14,7 @@ public sealed partial class Store : IStore, IResearchStore
     public Store(string root)
     {
         this.root = Directory.CreateDirectory(root).FullName;
-        connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(root, "studio.db"), Pooling = false, ForeignKeys=true }.ToString();
+        connection = new SqliteConnectionStringBuilder { DataSource = Path.Combine(root, "studio.db"), Pooling = false, ForeignKeys = true }.ToString();
         using var db = Open();
         using var tx = db.BeginTransaction();
         using var cmd = db.CreateCommand();
@@ -94,7 +94,16 @@ public sealed partial class Store : IStore, IResearchStore
         if (project.Id == Guid.Empty) throw new ArgumentException();
         Write(project.Id.ToString(), project);
     }
-    public void Delete(Guid id) => Write<Thesis>(id.ToString(), null!, delete: true);
+    public void Delete(Guid id)
+    {
+        if (id == Guid.Empty) throw new ArgumentException();
+        using var db = Open();
+        using var tx = db.BeginTransaction();
+        using var cmd = Command(db, "DELETE FROM chats WHERE project=$p0; DELETE FROM records WHERE id=$p0 AND kind IN ('Thesis','Memory')", id);
+        cmd.Transaction = tx;
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+    }
     public void Update(Source source)
     {
         Validate(source.Title);

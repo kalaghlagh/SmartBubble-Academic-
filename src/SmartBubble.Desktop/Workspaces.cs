@@ -26,6 +26,7 @@ public sealed partial class Shell
         var subjects = sources.Select(s => s.Category).Concat(vm.Projects.Select(p => p.Specialization))
             .Where(x => x.Length > 0).Distinct().Order().Prepend("").ToList();
         if (!subjects.Contains(vm.Subject)) vm.Subject = "";
+        if (research.Scope(vm.Active?.Id ?? Guid.Empty, vm.Subject)) { vm.Draft = ""; vm.Selected.Clear(); memoryOpen = false; }
         var filter = Input("", Search);
         var list = Stack();
         var selected = Hint("");
@@ -45,12 +46,11 @@ public sealed partial class Shell
         }
         filter.TextChanged += (_, _) => Refresh();
         Refresh();
-        var left = Scroll(Stack(H("Sources|Sources|المصادر"), Hint("Academic subject|Discipline|المادة"),
+        var left = Scroll(Stack(ChatList(), H("Sources|Sources|المصادر"), Hint("Academic subject|Discipline|المادة"),
             Pick(subjects.Select(x => x == "" ? L("All subjects|Toutes les disciplines|كل المواد") : x), subjects.IndexOf(vm.Subject),
                 i => { vm.Subject = subjects[i]; Render(); }), Hint("Research project|Projet de recherche|مشروع البحث"), ProjectPicker(),
             Hint(Search), filter, selected, Btn(ImportLabel, () => FileOperation(), true), list));
-        var center = Frame(Scroll(Stack(Hint(History), Hint(Empty), Hint("Citations|Citations|الاستشهادات"), Hint(Empty))),
-            Stack(H(Names[0]), T((vm.Active?.Title ?? L("No project|Aucun projet|بلا مشروع")) + "    " + vm.Subject, 13, "Sky")), Composer(false));
+        var center = Conversation();
         string[] tools = ["Learn|Apprendre|تعلم","Summarize|Résumer|تلخيص","Literature review|Revue de littérature|مراجعة الأدبيات",
             "Research outline|Plan de recherche|خطة البحث","Compare studies|Comparer les études|مقارنة الدراسات",
             "Research gap analysis|Lacunes de recherche|الفجوات البحثية","Mind maps|Cartes mentales|خرائط ذهنية",
@@ -59,7 +59,11 @@ public sealed partial class Shell
         string[] symbols = ["\uE82D", "\uE8BC", "\uE8F1", "\uE8FD", "\uE8B1", "\uE9D9", "\uE8A7", "\uE8C8", "\uE9F9", "\uE7BE"];
         foreach (var (i, label) in tools.Index())
         {
-            var button = Btn(label);
+            var button = Btn(label, () =>
+            {
+                if (i is 2 or 4 or 5) { MessageBox.Show(this, L("Verified research requires future retrieval tools.|La recherche vérifiée nécessite les futurs outils.|يتطلب البحث الموثق أدوات استرجاع لاحقة.")); return; }
+                research.Action = Actions[i]; memoryOpen = false; Render();
+            });
             button.Padding = new(3);
             var mark = T(symbols[i], 16, "AI");
             mark.FontFamily = new("Segoe MDL2 Assets");
@@ -69,7 +73,7 @@ public sealed partial class Shell
             tiles.Children.Add(button);
         }
         return Panes(Card(left, 8), Card(center, 14, "Ground"), Card(Scroll(Stack(H("Academic Studio|Studio académique|الاستوديو الأكاديمي"),
-            Hint(Later), tiles, H(Artifacts), Hint(Empty))), 8), 25, 28);
+            Hint(Limited), tiles, H(Artifacts), ArtifactList())), 8), 25, 28);
     }
     UIElement Agent()
     {
@@ -142,5 +146,3 @@ public sealed partial class Shell
         return Frame(Panes(Card(left, 6), Frame(body, bottom: footer), Card(right, 8), 22, 23), Card(toolbar, 2));
     }
 }
-
-

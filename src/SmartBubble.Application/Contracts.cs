@@ -15,9 +15,9 @@ public interface IStore
 
 public interface IProviderManager : IModelCatalog
 {
-    Provider Save(Provider profile,string? replaceKey=null,bool forget=false);
+    Provider Save(Provider profile, string? replaceKey = null, bool forget = false);
     void Remove(Guid id);
-    Task<Outcome> Generate(Generation request,Action<string> append,Approve approve,CancellationToken token);
+    Task<Outcome> Generate(Generation request, Action<string> append, Approve approve, CancellationToken token);
     bool Available { get; }
     Task<string> RequestAsync(string prompt, CloudConsent? consent, CancellationToken token);
 }
